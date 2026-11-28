@@ -14,11 +14,12 @@ Writes:
   redesign/data/transcripts.json          the same text for the search on the Topics page, with time stamps
 
 Nothing is reworded. Rolling caption lines are joined once, and the Pāli terms YouTube mishears are corrected
-by tools/caption_corrections.py (the list agreed with D, 25 Nov 2026; see docs/TRANSCRIPTS.md).
+by tools/caption_corrections.py (the list agreed with D, 25 Nov 2026; see docs/TRANSCRIPTS.md), plus about 30
+"John"s that are jhāna, corrected by hand (HAND in the same file, 28 Nov 2026).
 """
 import re, sys, json, glob, os, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from caption_corrections import fix
+from caption_corrections import fix, fix_hand, fix_hand_paras
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = sys.argv[1]
@@ -93,7 +94,8 @@ for f in files:
             marks.append([len(text), t])
             last_mark = t
         text += x + ' '
-    videos.append({'id': vid, 'title': title, 'date': date, 'text': text.strip(), 'marks': marks})
+    text = fix_hand(vid, text.strip(), marks)   # the "John"s that are jhāna, checked by hand (28 Nov 2026)
+    videos.append({'id': vid, 'title': title, 'date': date, 'text': text, 'marks': marks})
     # the document: a paragraph about every minute, each opening with a time stamp that plays the video from there
     paras, cur, cur_t = [], [], None
     for t, x in ls:
@@ -105,6 +107,7 @@ for f in files:
             cur, cur_t = [], None
     if cur:
         paras.append((cur_t, ' '.join(cur)))
+    paras = fix_hand_paras(vid, paras)
     fname = f'{date}-{vid}.md'
     words = len(text.split())
     body = [f'# {title}', '',

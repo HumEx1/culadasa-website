@@ -118,6 +118,7 @@ hr{border:0;border-top:1px solid var(--line);margin:3em 0}
 .card{display:flex;flex-direction:column;gap:var(--space-2);padding:26px;color:var(--body);text-decoration:none;height:100%;background:var(--white);border:1px solid var(--line);border-top:2px solid var(--teal-2)}
 a.card:hover{background:var(--white);color:var(--body);border-color:var(--line-2)}
 .card h3{margin:0}
+.card .card-img{display:block;width:120px;height:auto;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);margin-bottom:var(--space-2)}   /* episode images on the home page's conversation cards, whole and square as on Conversations (D, 28 Nov 2026) */
 .card .more{margin-top:auto;padding-top:var(--space-2);font:500 13px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
 .card .meta{font:500 13px/1.4 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
 /* portraits */

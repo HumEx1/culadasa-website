@@ -23,7 +23,7 @@ YouTube mishears his Pāli terms. Culadasa mostly used the Pāli forms, so mishe
 | YouTube wrote | Corrected to | Condition |
 |---|---|---|
 | jonah, janna, jana, jonna, jannah, jhana (and their plurals, including "Jonah's") | jhāna, jhānas | always |
-| john | jhāna | only after first, second … eighth, the, a, into, enter, entering, in, of, body, luminous, pleasure, form, formless, deepest, deeper, higher, that, or before factor, state, practice; never before "of", "Yates", "Kabat". About 89 "John"s are left, most of them real people (John of the Cross, questioners named John). |
+| john | jhāna | only after first, second … eighth, the, a, into, enter, entering, in, of, body, luminous, pleasure, form, formless, deepest, deeper, higher, that, or before factor, state, practice; never before "of", "Yates", "Kabat". About 89 "John"s were left by this rule; on 28 Nov 2026 the 30 that are jhāna were corrected by hand, one by one in context (`HAND` in `tools/caption_corrections.py`). The rest are real people (John of the Cross, Jon Kabat-Zinn, questioners named John), "Tibetan low John" (lojong), and two unclear ones left as heard. |
 | PT, pity | pīti | pity: not "I pity the poor immigrant", not "that word pity" (the Dylan story) |
 | meta, metta | mettā | meta: not before "-cognitive", awareness, level, analysis, data, physics |
 | suka, sukkah, sooka | sukha | always |

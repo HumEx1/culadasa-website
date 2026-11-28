@@ -34,19 +34,15 @@ YEAR = datetime.date.today().year
 NAV = [  # order and names (D, 27 Nov 2026): Start here · Learn · Library · The Book · Teachers · About, then the Search button
     ('Start here', 'start-here/', None),
     ('Learn', 'learn/', None),
-    ('Library', None, [('Writings', 'writings/'), ('Audio', 'audio/'), ('Videos', 'videos/'), ('AMA videos', 'online-meetings/')]),   # see LIBRARY_STYLE
+    ('Library', 'library/', None),   # the Library front page (D, 27 Nov 2026); its rooms are listed down the left of each Library page
     ('The Book', 'the-book/', None),
     ('Teachers', 'teachers/', None),
     ('About', 'lineage/', None),   # Lineage renamed About (D, 27 Nov 2026); the page stays at lineage/
 ]
 # Conversations is a Library room and Search is the button at the right of the menu row (design review, D, 27 Nov 2026)
-# Library layout (D, 25 Nov 2026): 'side' = one Library section with its four pages listed down the left (a row of tabs on
-# phones), opening on Videos; the pages themselves are unchanged. 'dropdown' = the earlier Library dropdown menu.
-# To go back, set LIBRARY_STYLE = 'dropdown' and rebuild both variants.
-LIBRARY_STYLE = 'side'
+# Library layout (D, 25 Nov 2026): one Library section with its rooms listed down the left (a row of tabs on phones). The
+# earlier dropdown menu option was removed on 28 Nov 2026, after the style clean-up dropped its unused styles.
 LIB_PAGES = [('Videos', 'videos/'), ('Audio', 'audio/'), ('Writings', 'writings/'), ('Conversations', 'conversations/')]   # AMA videos are in Videos (D, 28 Nov 2026)
-if LIBRARY_STYLE == 'side':
-    NAV = [('Library', 'library/', None) if n == 'Library' else (n, h, sub) for n, h, sub in NAV]   # the Library front page (D, 27 Nov 2026)
 
 
 def stamp_assets(doc):
@@ -94,13 +90,8 @@ SECTION_MENU = {'start-here': 'Start here', 'learn': 'Learn', 'library': 'Librar
 def nav_html(current, r, section=''):
     out = []
     for label, href, sub in NAV:
-        if sub:
-            cur = any(h == current for _, h in sub)
-            subs = ''.join(f'<li><a href="{r}{h}"{" aria-current=\"page\"" if h == current else ""}>{esc(l)}</a></li>' for l, h in sub)
-            out.append(f'<li class="has-sub"><button type="button" class="group" aria-expanded="false" aria-controls="sub-{label.lower()}"{" aria-current=\"page\"" if cur else ""}>{label}</button><ul class="sub" id="sub-{label.lower()}">{subs}</ul></li>')
-        else:
-            cur = ' aria-current="page"' if href == current else ' aria-current="true"' if SECTION_MENU.get(section) == label else ''
-            out.append(f'<li><a href="{r}{href}"{cur}>{label}</a></li>')
+        cur = ' aria-current="page"' if href == current else ' aria-current="true"' if SECTION_MENU.get(section) == label else ''
+        out.append(f'<li><a href="{r}{href}"{cur}>{label}</a></li>')
     return ''.join(out)
 
 
@@ -137,7 +128,7 @@ def page(path, title, body, *, description='', compact=False, extra_head='', ext
                else 'book' if first in ('the-book', 'book-reviews') else 'learn' if first == 'ten-stages' else first)   # the ten stages sit under Learn (D, 27 Nov 2026)
     group = {'start-here': 'guide', 'learn': 'guide', 'topics': 'guide', 'library': 'library', 'book': 'book',
              'teachers': 'people', 'conversations': 'people', 'lineage': 'people'}.get(section, 'home')
-    if LIBRARY_STYLE == 'side' and path in {h for _, h in LIB_PAGES}:
+    if path in {h for _, h in LIB_PAGES}:
         body = library_layout(path, body, r)
     full = 'Culadasa - The Mind Illuminated Path' if path == '' else f'{title} - Culadasa'
     OLD = {'', 'writings/', 'audio/', 'videos/', 'online-meetings/', 'teachers/', 'testimonials/', 'student-testimonials/', 'book-reviews/',
@@ -745,7 +736,7 @@ def build():
   <div class="wrap">
     <p class="label">Conversations</p>
     <h2>Culadasa in conversation</h2>
-    <div class="grid">{''.join(f'<a class="card" href="{esc(c["url"])}" rel="noopener"><span class="meta">{esc(c["show"])} · {esc(c["date_label"])}</span><h3>{esc(c["title"])}</h3><p>{esc(c["description"])}</p><span class="more">{esc(c["cta"])} →</span></a>' for c in convos["items"][:3])}</div>
+    <div class="grid">{''.join(f'<a class="card" href="{esc(c["url"])}" rel="noopener">{f'<img class="card-img" src="{esc(c["image"])}" alt="{esc(c.get("image_alt", ""))}" loading="lazy">' if c.get("image") else ''}<span class="meta">{esc(c["show"])} · {esc(c["date_label"])}</span><h3>{esc(c["title"])}</h3><p>{esc(c["description"])}</p><span class="more">{esc(c["cta"])} →</span></a>' for c in convos["items"][:3])}</div>
     <p style="margin-top:20px"><a href="conversations/">All conversations →</a></p>
   </div>
 </section>
