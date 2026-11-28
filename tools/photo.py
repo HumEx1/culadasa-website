@@ -2,7 +2,10 @@
 photos that may be too small or blurred (docs/TEACHER_PROFILES_PLAN.md, "Photos").
 
 Used by tools/import_teacher_profiles.py; can also be run on its own:
-    python3 tools/photo.py <in.jpg> <out.jpg> [--look none|warm|mono]
+    python3 tools/photo.py <in.jpg> <out.jpg> [--fix-light] [--look none|warm|mono]
+
+For now (D, 28 Nov 2026) photos are published as sent, only cropped and sized: --fix-light and --look are off until
+the group has seen real profiles on the page.
 
 Needs Pillow, numpy and OpenCV 4 (pip install pillow numpy "opencv-python-headless<5"). Without OpenCV it still works,
 with a centre crop biased upwards instead of finding the face. Face finder: OpenCV's frontal-face model, kept in
@@ -83,7 +86,7 @@ def look(im, name):
     return im
 
 
-def process(src, dest, look_name='none'):
+def process(src, dest, look_name='none', fix_light=False):
     """Save a published square photo; return notes for the reviewer (empty when all is well)."""
     im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
     face = find_face(im)
@@ -97,7 +100,9 @@ def process(src, dest, look_name='none'):
         notes.append(f'low resolution ({side} px square; {MIN_SIDE}+ is better)')
     if sharpness(out) < BLUR_LIMIT:
         notes.append('may be blurred')
-    out = look(correct(out), look_name).resize((SIZE, SIZE), Image.LANCZOS)
+    if fix_light:
+        out = correct(out)
+    out = look(out, look_name).resize((SIZE, SIZE), Image.LANCZOS)
     out.save(dest, 'JPEG', quality=85, optimize=True)
     return notes
 
@@ -105,9 +110,11 @@ def process(src, dest, look_name='none'):
 if __name__ == '__main__':
     args = sys.argv[1:]
     lk = 'none'
+    fx = '--fix-light' in args
+    args = [x for x in args if x != '--fix-light']
     if '--look' in args:
         i = args.index('--look'); lk = args[i + 1]; del args[i:i + 2]
     if len(args) != 2:
         sys.exit(__doc__)
-    for n in process(args[0], args[1], lk):
+    for n in process(args[0], args[1], lk, fx):
         print('note:', n)

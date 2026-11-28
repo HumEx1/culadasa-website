@@ -1,6 +1,6 @@
 """Add the teachers' approved profile submissions to the site (docs/TEACHER_PROFILES_PLAN.md).
 
-Usage:  python3 tools/import_teacher_profiles.py <submissions.csv> <codes.csv> [--photos <folder>] [--look none|warm|mono]
+Usage:  python3 tools/import_teacher_profiles.py <submissions.csv> <codes.csv> [--photos <folder>] [--fix-light] [--look none|warm|mono]
 
 - submissions.csv: the form's export (Tally > Responses > Download CSV), with only the rows the maintainers approved.
 - codes.csv: the private file from tools/make_teacher_links.py (kept outside this repository).
@@ -9,7 +9,7 @@ Usage:  python3 tools/import_teacher_profiles.py <submissions.csv> <codes.csv> [
 
 What it does: checks each row's code against the teacher's code; keeps the newest approved row per teacher; writes
 only the fields teachers agreed to publish into redesign/data/teachers.json; saves each photo as a square 800 px JPEG
-in redesign/assets/img/teachers/<slug>.jpg, centred on the face and lightly corrected (tools/photo.py), with notes on
+in redesign/assets/img/teachers/<slug>.jpg, centred on the face (tools/photo.py), with notes on
 photos that look too small or blurred. The contact email and the code are never written. Then rebuild the site
 (python3 tools/build_redesign.py 2) and check the teacher pages before pushing.
 
@@ -36,6 +36,7 @@ COLS = {   # the form's labels -> what they are
 
 ap = argparse.ArgumentParser()
 ap.add_argument('submissions'); ap.add_argument('codes'); ap.add_argument('--photos')
+ap.add_argument('--fix-light', action='store_true', help='even out light and colour (off for now)')
 ap.add_argument('--look', default='none', choices=['none', 'warm', 'mono'], help='a shared look for every photo (tools/photo.py)')
 a = ap.parse_args()
 codes = {r['slug']: r['code'] for r in csv.DictReader(open(a.codes, newline=''))}
@@ -74,7 +75,7 @@ def save_photo(slug, src):
         im = io.BytesIO(urllib.request.urlopen(url, timeout=60).read())
     else:
         return None
-    notes = photo.process(im, img_dir / f'{slug}.jpg', a.look)
+    notes = photo.process(im, img_dir / f'{slug}.jpg', a.look, a.fix_light)
     for n in notes:
         print(f'note: photo for {slug}: {n}')
     return f'assets/img/teachers/{slug}.jpg'

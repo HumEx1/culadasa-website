@@ -112,12 +112,12 @@ Hidden fields: `teacher`, `code`, `name`. Questions, with these exact labels:
 
 ### Photos (28 Nov 2026)
 
-`tools/photo.py`, used by the import, does four things to each photo:
+`tools/photo.py`, used by the import, can do four things to each photo. **For now only the crop and the notes are on** (the owner, 28 Nov 2026): photos are published as the teachers sent them, and the light correction and shared look stay off until the group has seen real profiles together on the page. Samples of all three looks were made from the Lineage photos.
 
 1. **Crop.** A square centred on the face, head and shoulders, using OpenCV's frontal-face model (kept in `tools/data/`). It never zooms in below 400 px when the photo has more. With no face found, it falls back to a centre crop set a little high.
-2. **Light.** Half-strength levels and a gentle white balance, capped so warm or candle-lit photos stay warm, plus light sharpening.
+2. **Light**, with `--fix-light`. Half-strength levels and a gentle white balance, capped so warm or candle-lit photos stay warm, plus light sharpening.
 3. **A shared look**, with `--look`, so photos taken in different light sit together on the Teachers page:
-   - `none`, the default: the correction only.
+   - `none`, the default: no change.
    - `warm`: slightly less saturated, slightly warmer, softer blacks.
    - `mono`: a duotone from the site's dark ink to its paper colour, which makes every photo match.
 4. **Notes for the reviewer**: no face found, low resolution (under 400 px square) or possibly blurred. A noted photo is still saved; the reviewer decides whether to ask the teacher for a better one.
