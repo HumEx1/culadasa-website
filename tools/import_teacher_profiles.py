@@ -98,21 +98,22 @@ for slug, x in latest.items():
         if sum(len(p.split()) for p in bio) > 150:
             print(f'note: {slug} bio is over 150 words; check it before publishing')
         t['bio'] = bio
-    if x.get('email') and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}', x['email'], re.I):
-        print(f"skipped: {slug} email for students is not an email address ({x['email']!r})"); x['email'] = ''
-    for k in ('website', 'place', 'teaches', 'languages', 'email'):
-        if x.get(k):
-            t[k] = x[k]
     for k in ('website', 'link1', 'link2', 'link3'):   # Tally's Link question accepted an email address in the test
         if x.get(k) and not re.match(r'https?://', x[k]):
             if re.match(r'[\w.-]+\.[a-z]{2,}(/|$)', x[k], re.I):
                 x[k] = 'https://' + x[k]
             else:
                 print(f'skipped: {slug} {k} is not a web address ({x[k]!r})'); x[k] = ''
+    if x.get('email') and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}', x['email'], re.I):
+        print(f"skipped: {slug} email for students is not an email address ({x['email']!r})"); x['email'] = ''
+    for k in ('website', 'place', 'teaches', 'languages', 'email'):
+        if x.get(k):
+            t[k] = x[k]
     links = [{'url': x[k]} for k in ('link1', 'link2', 'link3') if x.get(k)]
     if links:
         t['links'] = links
-    t['online'] = 'online' in x.get('teaches', '').lower() or t.get('online', False)
+    if x.get('teaches'):   # the teacher's answer wins, so unticking Online takes them off the online filter
+        t['online'] = 'online' in x['teaches'].lower()
     try:
         ph = save_photo(slug, x.get('photo', ''))
         if ph:
