@@ -46,9 +46,9 @@ by_slug = {t['slug']: t for t in data['teachers']}
 rows = []
 rd = csv.reader(open(a.submissions, newline='', encoding='utf-8-sig'))
 head, n_link = [], 0
-for h in next(rd):   # Tally's own column names (test submission, 28 Nov 2026): three columns are all "Other link",
+for h in next(rd):   # Tally's own column names (test export, 28 Nov 2026): "Other link", "Other link (2)", "Other link (3)",
     h = h.strip().rstrip(':')                 # and the consent checkbox comes out as "Untitled checkboxes field"
-    if h == 'Other link':
+    if re.fullmatch(r'Other link(?: \(\d\))?', h):
         n_link += 1; h = f'Other link {n_link}'
     head.append(h)
 for r in rd:
@@ -100,6 +100,12 @@ for slug, x in latest.items():
     for k in ('website', 'place', 'teaches', 'languages'):
         if x.get(k):
             t[k] = x[k]
+    for k in ('website', 'link1', 'link2', 'link3'):   # Tally's Link question accepted an email address in the test
+        if x.get(k) and not re.match(r'https?://', x[k]):
+            if re.match(r'[\w.-]+\.[a-z]{2,}(/|$)', x[k], re.I):
+                x[k] = 'https://' + x[k]
+            else:
+                print(f'skipped: {slug} {k} is not a web address ({x[k]!r})'); x[k] = ''
     links = [{'url': x[k]} for k in ('link1', 'link2', 'link3') if x.get(k)]
     if links:
         t['links'] = links
