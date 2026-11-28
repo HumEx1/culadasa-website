@@ -55,7 +55,7 @@ def stamp_assets(doc):
     import hashlib
     def stamp(m):
         f = m.group(1)
-        src = ROOT / 'tools' / 'site2.css' if f == 'site2.css' else ROOT / 'redesign' / 'assets' / f
+        src = ROOT / 'redesign' / 'assets' / f
         if not src.exists():
             return m.group(0)
         return f'assets/{f}?v={hashlib.md5(src.read_bytes()).hexdigest()[:8]}"'
@@ -162,7 +162,6 @@ def page(path, title, body, *, description='', compact=False, extra_head='', ext
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600&family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="{r}assets/site.css">
-{f'<link rel="stylesheet" href="{r}assets/site2.css">' if V2 else ''}
 {extra_head}</head>
 <body data-section="{section}" data-group="{group}">
 <a class="skip" href="#main">Skip to content</a>
@@ -1375,12 +1374,12 @@ def build():
 </script>'''
     page('teachers/update/', 'Update your profile', body, description='For certified teachers: update your profile.')
 
-    if V2:  # shared assets and data come from redesign/; site2.css is variant 2's own layer
+    if V2:  # assets and data come from redesign/; site.css is the one stylesheet (site2.css merged into it, 28 Nov 2026)
         for sub in ('img', 'vendor'):
             shutil.copytree(ROOT / 'redesign' / 'assets' / sub, OUT / 'assets' / sub, dirs_exist_ok=True)
         for f in ('site.css', 'site.js', 'topics.js', 'teachers.js'):
             shutil.copy2(ROOT / 'redesign' / 'assets' / f, OUT / 'assets' / f)
-        shutil.copy2(ROOT / 'tools' / 'site2.css', OUT / 'assets' / 'site2.css')
+        (OUT / 'assets' / 'site2.css').unlink(missing_ok=True)
         shutil.copytree(D, OUT / 'data', dirs_exist_ok=True)
         pub = dict(teachers, teachers=[t for t in teachers['teachers'] if t.get('profile') != 'sample'])   # samples stay private (D, 27 Nov 2026)
         pub['note'] = teachers['note'].split(' The twelve')[0]
