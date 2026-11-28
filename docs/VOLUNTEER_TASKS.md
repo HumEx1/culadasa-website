@@ -58,10 +58,11 @@ The transcripts are YouTube's automatic captions with Pāli terms corrected by r
 | Review the topic lists for the clouds: stages, challenges, experiences, insight, the mind, practice, daily life, traditions | 4 |
 | Write a one-line meaning for each Pāli and Sanskrit term, taken from his own glossary and teaching | 6 |
 
-## 7. Teachers (48 certified teachers) — about 15 hours
+## 7. Teachers (48 certified teachers) — about 19 hours
 
 | Task | Hours |
 |---|---|
+| Resolve the teachers' contact sheet ("TMI teachers - contact details to resolve", in the group's Google account): confirm the five matches marked for checking, find new addresses for the two that bounce and for the 18 teachers not in the teachers' Google Group, and say who the 21 unmatched group members are. Needed before the profile links can be emailed | 4 |
 | Once the site is built, email each teacher their personal link to the profile form (`tools/make_teacher_links.py`; how it works in `docs/TEACHER_PROFILES_PLAN.md`). The owner | 1 |
 | Review each submission in the group's Tally account and publish the approved ones with `tools/import_teacher_profiles.py`. Two maintainers, 10–15 minutes per teacher | 12 |
 | Replace the 12 sample profiles with real ones as details arrive | 2 |
@@ -105,9 +106,9 @@ Jobs that need a certified teacher's judgement: checking what the site says agai
 | 4. Writings | about 8 |
 | 5. The Mind Illuminated index | about 35 |
 | 6. Pāli, Sanskrit and topics | about 12 |
-| 7. Teachers | about 15 |
+| 7. Teachers | about 19 |
 | 8. The website as a whole | about 20 |
 | 9. For teachers | about 94 |
-| **Total** | **about 491 hours** |
+| **Total** | **about 495 hours** |
 
 The single biggest task is proofreading the transcripts (225 hours). Split across 20 people, that is about 11 hours each.
