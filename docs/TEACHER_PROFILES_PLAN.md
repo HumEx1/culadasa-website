@@ -1,0 +1,81 @@
+# Plan: teachers send in their own profiles
+
+Status: plan for the owner and the group to approve (28 Nov 2026). Nothing is built yet.
+
+## The goal
+
+Each certified teacher gets a link from the site owner. It opens a page where they enter or update their own profile:
+
+- name as shown;
+- bio;
+- photo;
+- website and other links;
+- where they teach;
+- whether they teach online or in person.
+
+The profile appears on their page on the site once a maintainer has checked it.
+
+## What shapes the design
+
+- **The site is static.** It is plain files on GitHub Pages, with no server, so it cannot store uploads itself. A form service has to receive them.
+- **The repository is public.** Teachers' private details (email address, anything they do not want shown) must never be in it. Only what they agree to publish goes into `redesign/data/teachers.json`.
+- **"Private" can only mean unlisted on a static site.** The page is not in any menu, is marked `noindex`, and each teacher's link carries a code. Anyone who has the link could open the form, which is why every submission is checked by a person before it goes live.
+
+## Options
+
+| Option | For | Against |
+|---|---|---|
+| **Tally form, embedded on an unlisted page** (recommended) | Free. File uploads up to 10 MB per file on the free plan. Hidden fields filled from the link, so each teacher's link carries their name code. No account needed by teachers. Exports to CSV and Google Sheets. | Data sits in the group's Tally account (a third party). 10 MB photo limit. |
+| Google Form | Free; the group may already use Google. | File uploads require the teacher to sign in with a Google account. |
+| GitHub issue form | No third party beyond GitHub. | Teachers would need GitHub accounts, and submissions would be public. |
+| Own small server (e.g. a Cloudflare Worker with storage) | Full control. | Code to build and maintain, which works against the "no single point of failure" aim. |
+
+The Tally details come from Tally's own help pages, checked by web search on 28 Nov 2026, not by using the service: [file uploads](https://tally.so/help/file-uploads), [hidden fields](https://tally.so/help/hidden-fields), [FAQ on embeds](https://tally.so/help/faq). Test them on a free account before relying on them.
+
+## How it would work (recommended option)
+
+1. **Set up.** The group creates a Tally account under the group's shared email (see the brief §4), so no one person owns it. A maintainer builds the form; the fields are listed below.
+2. **The page.** An unlisted page on the site, `teachers/update/` (`noindex`, not linked anywhere), embeds the form and explains in two sentences what will be published.
+3. **The links.** The owner sends each teacher a link such as `…/teachers/update/?teacher=jane-doe&code=7f3k`. The page passes `teacher` and `code` to the form as hidden fields. The codes are kept with the logins in the group's Google Sheet, never in the repository.
+4. **The teacher fills it in.** The form shows the current details where we have them, so the teacher only corrects.
+5. **Review.** A maintainer checks each submission in Tally:
+   - Does the code match the teacher?
+   - Is the photo theirs to use?
+   - Is the text fine to publish?
+6. **Publishing.**
+   - The maintainer exports the approved rows (CSV) and runs a small script, to be written: it adds the published fields to `redesign/data/teachers.json` and the photos to `redesign/assets/img/teachers/` (resized).
+   - The site is then rebuilt and pushed. This can be done by Claude or by a volunteer.
+7. **Updates later.** The same link works again; the newest approved submission wins.
+
+## The form's fields
+
+| Field | Published? | Notes |
+|---|---|---|
+| Name as you would like it shown | Yes | Prefilled from the site |
+| Photo (JPG or PNG, up to 10 MB) | Yes | Square crop shown; the teacher confirms they may use it |
+| Bio, up to 150 words | Yes | Plain text |
+| Website | Yes | One link |
+| Other links (up to 3: e.g. retreats, podcast, booking) | Yes | |
+| Town or region, country | Yes | Shown on the page; used for the map and "Near me" once enough teachers fill it in |
+| Teaches: online, in person, retreats | Yes | Turns the Teachers filters back on |
+| Languages you teach in | Yes | |
+| Contact email for the maintainers | **No** | Only so a maintainer can ask a question; never published, never in the repository |
+| Consent | — | "I agree that the details above, except my contact email, may be published on culadasa.com, and I can ask for them to be changed or removed at any time." |
+| Hidden: `teacher`, `code` | No | From the link |
+
+## What the group needs to decide
+
+1. Use Tally, or another option above.
+2. Who reviews submissions; two people are suggested, so nobody is a single point of failure.
+3. The consent wording above.
+4. Whether teachers' photos and bios can be edited for length before publishing, or only approved or returned.
+
+## Effort
+
+| Step | Who | Time |
+|---|---|---|
+| Tally account and form | Maintainer (Claude can draft the form) | 1 hour |
+| Unlisted page and link codes | Claude | 1 hour |
+| Import script and photo resizing | Claude | 2 hours |
+| Sending links to 48 teachers | Owner | 1 hour |
+| Reviewing and publishing | Two maintainers | 10–15 minutes per teacher |
