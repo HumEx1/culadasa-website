@@ -109,3 +109,17 @@ Hidden fields: `teacher`, `code`, `name`. Questions, with these exact labels:
 | Languages you teach in | Short answer | No |
 | Contact email (not published) | Email | Yes |
 | I agree | Checkbox, with the consent sentence above | Yes |
+
+### Photos (28 Nov 2026)
+
+`tools/photo.py`, used by the import, does four things to each photo:
+
+1. **Crop.** A square centred on the face, head and shoulders, using OpenCV's frontal-face model (kept in `tools/data/`). It never zooms in below 400 px when the photo has more. With no face found, it falls back to a centre crop set a little high.
+2. **Light.** Half-strength levels and a gentle white balance, capped so warm or candle-lit photos stay warm, plus light sharpening.
+3. **A shared look**, with `--look`, so photos taken in different light sit together on the Teachers page:
+   - `none`, the default: the correction only.
+   - `warm`: slightly less saturated, slightly warmer, softer blacks.
+   - `mono`: a duotone from the site's dark ink to its paper colour, which makes every photo match.
+4. **Notes for the reviewer**: no face found, low resolution (under 400 px square) or possibly blurred. A noted photo is still saved; the reviewer decides whether to ask the teacher for a better one.
+
+It needs `pip install pillow numpy "opencv-python-headless<5"`. OpenCV 5 dropped this face finder; without OpenCV the script still runs with the centre crop.
