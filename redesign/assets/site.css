@@ -709,3 +709,393 @@ a.play:focus-visible, a.tstamp:focus-visible, li > a.t:focus-visible, p.qtime a:
 .stage-callout a{color:var(--ink);text-decoration:none}
 .stage-callout a:hover strong,.stage-callout a:focus-visible strong{color:var(--teal)}
 .stage-callout strong{font-weight:500}
+/* Redesign (2): A2 sans as the base, more open and minimal.
+   Loaded after site.css and overrides it.  Texture: one structured cube
+   lattice (from the book's geometry) behind the masthead title and on light
+   banners, faded at the edges.  Pop: a short terracotta rule on every banner.
+   The book page alone keeps the cover's clouds and cubes. */
+:root{
+  --ground:#f5efe2; --panel:#f9f4e9; --white:#fff; --eyes:#f8f5ee;
+  --ink:#1e2a33; --body:#3a464f; --label:#7d5f1f; --muted:#5b6670;
+  --line:#e6dfcf; --line-2:#d9cfba;
+  --teal:#1d6f6b; --teal-dark:#14524f; --teal-2:#2a8f89; --teal-pale:#dfeeec;
+  --gold-line:#c4972f; --pop:#a84f33; --pop-pale:#f6e6de;
+  --slate:#2c4a63;
+  --lattice-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='60' viewBox='0 0 104 60'%3E%3Cpath d='M52 0 104 30 52 60 0 30Z M52 0V60 M0 30H104' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1'/%3E%3C/svg%3E");
+  --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='60' viewBox='0 0 104 60'%3E%3Cpath d='M52 0 104 30 52 60 0 30Z M52 0V60 M0 30H104' fill='none' stroke='%23c4972f' stroke-opacity='.28' stroke-width='1'/%3E%3C/svg%3E");
+}
+body{background:var(--ground)}
+
+/* masthead: parchment with the lattice behind the title, faded towards the edges */
+.masthead.lattice{position:relative;background:var(--ground);border-bottom:1px solid var(--line);padding:40px 20px 30px;overflow:hidden}
+.masthead.lattice::before{content:"";position:absolute;inset:0;background-image:var(--lattice);background-position:center;
+  -webkit-mask-image:radial-gradient(ellipse 46% 120% at 50% 50%,#000 0,#000 35%,transparent 75%);mask-image:radial-gradient(ellipse 46% 120% at 50% 50%,#000 0,#000 35%,transparent 75%)}
+.masthead.lattice>*{position:relative}
+.masthead.lattice.compact{padding:22px 20px 18px}
+.masthead.lattice .tagline{color:#a07a1f}
+.nav{background:#f5efe2}
+
+/* banners: colour, never black; a terracotta rule under every label */
+.banner .label::after{content:"";display:block;width:36px;height:2px;margin-top:12px;background:var(--pop)}
+.banner.teal,.banner.slate{border-bottom:0}
+.banner.teal::after,.banner.slate::after{content:none}
+.banner.slate{background:var(--slate);color:#eef3f6}
+.banner.slate h1{color:#fff}
+.banner.slate .label{color:#e9cf9a}
+.banner.slate .lead{color:#e4ecf1}
+.banner.slate a{color:#fff}
+.banner.slate .label::after,.banner.teal .label::after{background:#e59a78}
+.banner.slate :focus-visible{outline-color:#fff;box-shadow:0 0 0 4px var(--slate)}
+.banner.gold{position:relative;background:var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
+.banner.gold::before{content:"";position:absolute;inset:0;background-image:var(--lattice);opacity:.8;
+  -webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.6) 30%,transparent 62%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.6) 30%,transparent 62%)}
+.banner.gold>.wrap{position:relative}
+.banner.gold .label{color:var(--label)}
+.banner.panel .label::after{background:var(--pop)}
+
+/* the book: a sand block with the same lattice as every other banner, in gold */
+.banner.cover{position:relative;overflow:hidden;background:#dbc9ad;border:0;padding:64px 0 52px}
+.banner.cover::before{content:"";position:absolute;inset:0;background-image:var(--lattice);opacity:1;
+  -webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%)}
+.banner.cover>.wrap{position:relative}
+.banner.cover h1{color:var(--ink)}
+.banner.cover .label{color:#141c21}
+.banner.cover .label::after{content:"";display:block;width:36px;height:2px;margin-top:12px;background:#b6835d}
+.banner.cover .lead{color:#141c21}
+@media (max-width:760px){.banner.cover{padding:44px 0 40px}}
+
+/* home: more open */
+.lead-hero .wrap{padding-top:84px;padding-bottom:84px}
+.banner-section.slate{background:var(--slate);color:#eef3f6}
+.banner-section.slate h2{color:#fff}
+.banner-section.slate .label{color:#e9cf9a}
+.banner-section.slate .stages li{border-color:rgba(255,255,255,.18)}
+.banner-section.slate .stages li::before{color:#e59a78}
+.banner-section.slate :focus-visible{outline-color:#fff;box-shadow:0 0 0 4px var(--slate)}
+.band-panel{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.card{background:var(--white);border:1px solid var(--line);border-top:2px solid var(--teal-2)}
+a.card:hover{border-color:var(--line-2)}
+.section + .section{border-top:0}
+.section{padding:80px 0}
+
+/* footer: deep ink, gold wordmark (A2) */
+.signup{background:var(--panel)}
+.footer{background:var(--ink);color:#c9c2b2}
+.footer .wordmark{color:#e3b84a}
+.footer a{color:#f3eee3}
+.footer a:hover{color:#fff}
+.social a{background:rgba(255,255,255,.08);color:#f3eee3}
+.social a:hover{background:rgba(255,255,255,.18);color:#fff}
+.footer :focus-visible{outline-color:#fff;box-shadow:0 0 0 4px var(--ink)}
+
+@media (max-width:760px){
+  .section{padding:56px 0}
+  .masthead.lattice{padding:24px 16px 18px}
+  .lead-hero .wrap{padding-top:32px;padding-bottom:48px}
+}
+
+/* every banner (except The Book) carries the same faint lattice, on its right side only */
+body:not([data-group="book"]) .banner::before{content:"";position:absolute;inset:0;background-image:var(--lattice-light);opacity:1;
+  -webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%)}
+/* palette banners (see site.css): rule and label follow the text colour;
+   the lattice is white on dark steps and deep ink on light ones */
+body:not([data-group="book"]) .banner .label::after{background:var(--rule)}
+body:not([data-group="book"]) .banner .label{color:var(--on)}
+body{--lat:var(--lattice-light)}
+body[data-section="topics"],body[data-section="library"],body[data-section="teachers"],body[data-section="lineage"]{--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='60' viewBox='0 0 104 60'%3E%3Cpath d='M52 0 104 30 52 60 0 30Z M52 0V60 M0 30H104' fill='none' stroke='%23141c21' stroke-opacity='.13' stroke-width='1'/%3E%3C/svg%3E")}
+body:not([data-group="book"]) .banner::before{background-image:var(--lat)}
+/* A2 header: the lattice runs the full width and fades out downwards (D, 24 Nov 2026) */
+.masthead.lattice{background:#f5efe2;border-bottom:0;padding:44px 20px 12px}
+.masthead.lattice::before{background-position:center top;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 100%);mask-image:linear-gradient(#000 0,#000 45%,transparent 100%)}
+@media (max-width:760px){.masthead.lattice{padding:26px 16px 10px}}
+
+/* ======================================================================================================
+   Design review pass (D, 27 Nov 2026).
+   One sand banner, smaller and the same on every page; a smaller header; one spacing rhythm; rows that open
+   carry a chevron; visible keyboard focus; bigger tap targets; one left edge for text.
+   ====================================================================================================== */
+
+/* --- one sand banner on every page; the section's colour shows only in the short rule under the label --- */
+body{--rule2:#3d7088}
+body[data-section="start-here"]{--rule2:#3d7088}
+body[data-section="learn"]{--rule2:#4a5d48}
+body[data-section="topics"]{--rule2:#5a5e3e}
+body[data-section="library"]{--rule2:#7a6119}
+body[data-section="book"]{--rule2:#8f5f3f}
+body[data-section="teachers"]{--rule2:#8a5530}
+body[data-section="lineage"]{--rule2:#5c7354}
+body:not([data-group="book"]) .banner,.banner.cover{position:relative;overflow:hidden;background:#dbc9ad;color:#141c21;border:0}
+body:not([data-group="book"]) .banner h1,body:not([data-group="book"]) .banner .label,
+body:not([data-group="book"]) .banner .lead,body:not([data-group="book"]) .banner p,body:not([data-group="book"]) .banner a{color:#141c21}
+body:not([data-group="book"]) .banner::before{background-image:var(--lattice)}
+body:not([data-group="book"]) .banner .label::after,.banner.cover .label::after{background:var(--rule2);height:3px}
+body:not([data-group="book"]) .banner .btn.ghost,body:not([data-group="book"]) .banner .btn.light{border-color:#141c21;color:#141c21;background:transparent}
+body:not([data-group="book"]) .banner .btn.ghost:hover,body:not([data-group="book"]) .banner .btn.light:hover{background:#141c21;color:#dbc9ad}
+body:not([data-group="book"]) .banner :focus-visible{outline-color:#141c21;box-shadow:0 0 0 4px #dbc9ad}
+.menu a[aria-current="page"],.menu button.group[aria-current="page"],body[data-section="book"] .menu a[aria-current="page"]{border-bottom-color:var(--rule2)}
+.banner .phone-only{display:none}
+
+/* --- banner sizes: label, rule, title and a lead of two lines at most; 232 px on desktop, about 175 px on phones --- */
+@media (min-width:761px){
+  body:not([data-group="book"]) .banner,.banner.cover{padding:32px 0;min-height:232px;box-sizing:border-box}
+  body:not([data-group="book"]) .banner.lib-banner{height:auto;min-height:232px}
+  .banner h1{font-size:clamp(34px,4.2vw,44px);margin-bottom:8px}
+  .banner h1.long{font-size:36px}
+  .banner .lead{font-size:18.5px;line-height:1.55}
+  .banner.lib-banner .wrap > p:last-child:not(.lead){top:20px}
+}
+@media (max-width:760px){
+  body:not([data-group="book"]) .banner,.banner.cover{padding:24px 0}
+  body:not([data-group="book"]) .banner.lib-banner{height:auto;min-height:175px}
+  .banner .label{font-size:12px;line-height:1.4;letter-spacing:.18em;margin-bottom:12px}
+  body:not([data-group="book"]) .banner .label::after,.banner.cover .label::after{width:28px;margin-top:8px}
+  .banner h1{font-size:28px;line-height:1.15;margin-bottom:8px}
+  .banner h1:last-child{margin-bottom:0}
+  .banner .lead{font-size:16.5px;line-height:1.45}
+  .banner .btn{margin-top:12px;min-height:40px}
+  .banner .phone-only{display:inline}
+  .banner.lib-banner .wrap > p:last-child:not(.lead){display:none}   /* the button is the link at the end of the lead */
+}
+
+/* --- header: 156 -> about 125 px on phones, 212 -> about 165 px on desktop; the tagline at a readable contrast --- */
+.masthead.lattice .tagline{color:#7d5f1f}
+@media (max-width:760px){
+  .masthead.lattice{padding:16px 16px 8px}
+  .masthead .wordmark{font-size:24px}
+  .masthead .tagline{margin-top:8px}
+  .nav .wrap{min-height:48px}
+  .nav-button{min-height:44px}
+}
+@media (min-width:761px){
+  .masthead.lattice{padding:32px 20px 8px}
+  .masthead .wordmark{font-size:clamp(30px,3.6vw,44px)}
+  .masthead .tagline{margin-top:12px;font-size:14px}
+  .nav .wrap{min-height:48px}
+  .menu a,.menu .group,.menu button.group{padding-top:14px;padding-bottom:12px}
+}
+/* Search in the menu row, where Newsletter was (Newsletter is in the footer) */
+.nav-search{margin-left:12px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--teal);border-radius:999px;
+  font:500 12.5px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);text-decoration:none;flex:none;box-sizing:border-box}
+.nav-search svg{width:17px;height:17px}
+.nav-search:hover,.nav-search[aria-current="page"]{background:var(--teal);color:#fff}
+.nav-search:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (max-width:760px){.nav-search{margin:0;min-height:44px}}
+/* tablets and narrow windows: the menu stays on one row */
+@media (min-width:761px) and (max-width:1099px){
+  .menu{gap:0}
+  .menu a,.menu .group,.menu button.group{padding-left:8px;padding-right:8px;letter-spacing:.08em;font-size:13px}
+  .nav .wrap{padding:0 16px}
+  .nav-search{margin-left:4px;padding:0 12px;letter-spacing:.08em}
+}
+@media (min-width:761px) and (max-width:879px){.nav-search span{display:none}.nav-search{padding:0 12px}}
+
+/* --- one spacing rhythm: 48 px between sections on phones, 96 on desktop; 24 / 32 after a banner --- */
+@media (max-width:760px){
+  .section{padding:24px 0}
+  .section.tight{padding:16px 0}
+  .section.band-panel,.section.banner-section{padding:32px 0}
+  .section.tight.band-panel{padding:24px 0}
+  .banner + .section,.banner + article.section{padding-top:24px}
+  .signup .wrap{padding-top:32px;padding-bottom:32px}
+  .lib-side{padding-top:12px}
+  .lib-side ul{gap:6px}
+  .lib-side a{padding:8px 11px}
+  .lib-main > .section:first-child{padding-top:12px}
+  body[data-section="library"] .search.scoped{margin-bottom:24px}
+  body[data-section="library"] .search.scoped:last-child{margin-bottom:0}
+  h2{font-size:24px;margin-bottom:12px}
+  h3{font-size:20px}
+  .card{padding:16px}
+  .grid{gap:16px}
+  .steps>li{padding:24px 0}
+  .convo{padding:24px 0}
+  .quote{padding:16px;margin-bottom:16px}
+  .two{gap:16px}
+  .initials.big{width:96px;font-size:32px}
+  .book-cover img{max-width:220px;margin:0 auto}
+  .book-buy{margin-top:16px}
+  .stage-pin{padding:16px}
+  .lead-hero .wrap{padding-top:24px;padding-bottom:32px;gap:24px}
+  .lead-hero h1{font-size:28px;margin-bottom:8px}
+  .lead-hero .by{margin-bottom:16px}
+  .lead-hero .actions{flex-wrap:nowrap;gap:8px;margin-bottom:20px}
+  .lead-hero .actions .btn{flex:1 1 auto;padding:0 12px;white-space:nowrap}
+}
+@media (min-width:761px){
+  .section{padding:48px 0}
+  .section.tight{padding:32px 0}
+  .section.band-panel,.section.banner-section{padding:64px 0}
+  .section.tight.band-panel{padding:48px 0}
+  .banner + .section,.banner + article.section{padding-top:32px}
+  .lib-side{padding-top:32px}
+  .lib-main > .section:first-child{padding-top:32px;padding-bottom:0}
+  .lib-main .search.scoped{margin-bottom:32px}
+  .lib-main .search.scoped:last-child{margin-bottom:0}
+  .lib-main > .section + .section{padding-top:32px}
+  .lead-hero .wrap{padding-top:48px;padding-bottom:48px}
+  .lead-hero .actions{margin-bottom:24px}
+}
+
+/* --- the search tool on phones: field and button on one row, the kinds in one row that scrolls --- */
+@media (max-width:760px){
+  .scoped-row,.search-panel .search{flex-wrap:nowrap;gap:8px}
+  .scoped-row input,.search-panel .search input{flex:1 1 0;min-width:0;min-height:48px;padding:0 16px}
+  .scoped-row .btn,.search-panel .search .btn{min-height:48px;padding:0 16px;flex:none}
+  .scope,.search-panel .filters{flex-wrap:nowrap;overflow-x:auto;margin-top:12px;scrollbar-width:none;min-width:0;max-width:100%;
+    -webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  .scope::-webkit-scrollbar,.search-panel .filters::-webkit-scrollbar{display:none}
+  .scope > *,.search-panel .filters > *{flex:none}
+  .status{margin-top:12px}
+  .results{margin-top:16px}
+  .rr-hint{margin-top:0}
+}
+
+/* --- rows that open: a chevron at the right instead of the bullet; it turns when the row is open --- */
+.rgroup .rr-name::before{content:none}
+.rr-title,.lrow > summary{position:relative;box-sizing:border-box;min-height:48px;padding-right:36px;padding-left:8px}
+.rr-title::after,.lrow > summary::after{content:"";position:absolute;right:12px;top:22px;width:8px;height:8px;
+  border-right:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(45deg);transition:transform .15s}
+.rrow.open .rr-title::after,.lrow[open] > summary::after{transform:rotate(-135deg);top:26px}
+.rr-title:hover,.lrow > summary:hover{background:#efe6d3}
+.rrow.open .rr-title,.lrow[open] > summary{background:#f0e8d6}
+.rrow .rr-body,.lrow > .rr-body{padding-left:8px;max-width:720px}
+@media (prefers-reduced-motion:reduce){.rr-title::after,.lrow > summary::after{transition:none}}
+
+/* --- visible keyboard focus on every control (accessibility review) --- */
+.filters button:focus-visible,.cloud button:focus-visible,.video button:focus-visible,.scope-pill input:focus-visible + span,
+.scope-all:focus-visible,.scope-clear:focus-visible,.rg-all:focus-visible,.rg-less:focus-visible,.lib-side a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.video button:focus-visible{outline-offset:-4px;outline:3px solid #fff;box-shadow:inset 0 0 0 6px var(--teal)}
+/* the boxes people type into have an edge you can see */
+.search input,.scoped-row input,#tq{border-color:#8c8470}
+.filters button .muted{color:inherit;opacity:1}   /* counts in the filter pills read at full contrast in every state */
+
+/* --- bigger tap targets: times, stage links --- */
+a.play,a.tstamp,.qlist > li > a.t,li > a.t[href*="youtube.com/watch"],p.qtime a{min-height:28px}
+@media (max-width:760px){a.play,a.tstamp,.qlist > li > a.t,li > a.t[href*="youtube.com/watch"],p.qtime a{min-height:32px;padding:6px 12px 6px 10px}}
+.qlist li{column-gap:14px}
+@media (min-width:761px){.qlist li{grid-template-columns:max-content minmax(0,1fr)}}
+.stage-nav a{display:inline-flex;align-items:center;min-height:44px}
+
+/* --- one left edge: text columns start where the banner title starts --- */
+.wrap.measure{max-width:var(--wrap)}
+.wrap.measure > *{max-width:var(--measure)}
+main p.small{max-width:var(--measure)}
+
+/* --- new pieces --- */
+.teacher-statement{font-size:18px;line-height:1.6;color:var(--body);margin:0 0 24px}
+.book-link{margin:12px 0 0;font:500 16px/1.4 var(--display)}
+.grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+
+/* --- round 1 of the adversarial review (27 Nov 2026) --- */
+[hidden]{display:none!important}   /* hidden controls stay hidden whatever their display style */
+.rr-body{overflow-wrap:anywhere}   /* long links in recording notes wrap instead of pushing the page sideways */
+@media (max-width:380px){.lead-hero .actions{flex-wrap:wrap}.lead-hero .actions .btn{white-space:normal}}
+/* the filter row fades at its right edge only when there is more to scroll to */
+@media (max-width:760px){
+  .scope,.search-panel .filters{-webkit-mask-image:none;mask-image:none}
+  .scope.scrolls,.search-panel .filters.scrolls{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent);padding-right:40px}
+}
+
+/* --- round 2 of the adversarial review (27 Nov 2026) --- */
+.nav-button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}   /* the phone Menu button shows keyboard focus */
+@media (max-width:760px){
+  .lib-side a{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+  .lib-side ul.scrolls{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+  .banner h1.long{font-size:24px}   /* long titles (stage pages) step down on phones too */
+}
+@media (min-width:761px){
+  .qlist li{grid-template-columns:84px minmax(0,1fr)}   /* one left edge for the questions, whatever the length of the time */
+  .lib-main > .section:last-child{padding-bottom:48px}  /* a Library page does not end hard against the newsletter */
+}
+
+/* --- round 3 of the adversarial review (27 Nov 2026) --- */
+/* sub-pages mark their section in the menu (aria-current="true") the same way the section page does */
+.menu a[aria-current="true"],.menu button.group[aria-current="true"]{color:var(--teal);border-bottom-color:var(--rule2)}
+/* AMA questions in search results share one left edge too */
+@media (min-width:761px){.rrow .qlist li{grid-template-columns:84px minmax(0,1fr)}}
+/* the ten stage titles share one size */
+.banner h1.stage{font-size:36px}
+@media (max-width:760px){.banner h1.stage{font-size:24px}}
+/* very small phones: a little more room for the search prompt */
+@media (max-width:340px){
+  .scoped-row input,.search-panel .search input{padding:0 10px}
+  .scoped-row .btn,.search-panel .search .btn{padding:0 12px}
+  .search-panel,.search.scoped{padding-left:12px;padding-right:12px}
+}
+
+/* --- One Videos room and a page for every video (D, 28 Nov 2026) --- */
+.vchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.vchip{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;
+  font:500 12.5px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:#fff}
+.vchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.vchip:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.vgroup{margin:32px 0 0}
+.vgroup h2{font-size:24px;margin:0 0 16px;padding-top:14px;border-top:2px solid var(--gold-line,#c4972f)}
+.vcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:24px 20px}
+.vcard{display:block;color:var(--ink);text-decoration:none}
+.vcard img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line-2);filter:saturate(.8);background:var(--panel)}
+.vc-title{display:block;margin-top:10px;font:400 17px/1.35 var(--display)}
+.vc-meta{display:block;margin-top:4px;font:400 14px/1.4 var(--text);color:var(--muted)}
+.vcard:hover .vc-title,.vcard:focus-visible .vc-title{color:var(--teal)}
+.vcard:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+@media (max-width:760px){.vcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px}.vc-title{font-size:15px}.vc-meta{font-size:13px}}
+/* the video page: player beside the questions and transcript on wide screens, the player staying in view */
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media (min-width:901px){
+  .vgrid{grid-template-columns:minmax(0,11fr) minmax(0,10fr);gap:40px;align-items:start}
+  .vplayer{position:sticky;top:64px}
+}
+.vplayer .video-card{margin:0}
+.vfacts{margin:12px 0 4px;color:var(--muted)}
+.vblock{margin:0 0 40px}
+.vblock h2{font-size:24px;margin:0 0 8px}
+.vblock .qlist li{margin-bottom:14px;padding-bottom:14px}
+.tfind{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 16px}
+.tfind input{flex:1 1 220px;min-height:44px;box-sizing:border-box;padding:0 16px;border:1px solid #8c8470;border-radius:999px;font:400 16px var(--text);background:#fff}
+.tp{margin:0 0 14px;line-height:1.65;scroll-margin-top:80px}
+.tp a.play{margin-right:8px}
+.tp.now{background:#efe6d3;box-shadow:-8px 0 0 #efe6d3,8px 0 0 #efe6d3}
+/* the All / Talks / AMA filter reads as tabs, not as another row of pills (28 Nov 2026) */
+.vchips{gap:0 24px;border-bottom:1px solid var(--line-2);margin:0 0 20px}
+.vchip{min-height:44px;padding:0 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;margin-bottom:-1px;letter-spacing:.12em}
+.vchip[aria-pressed="true"]{background:transparent;color:var(--teal);border-bottom-color:var(--teal)}
+.vchip:hover{color:var(--teal)}
+/* a video page's banner is just its label and title */
+.banner:has(+ .section.vpage){min-height:0}
+@media (min-width:761px){.banner:has(+ .section.vpage){padding-bottom:28px}}
+/* the video page on phones and tablets: once playing, the player stays pinned under the menu (28 Nov 2026) */
+@media (min-width:901px){.vplayer{position:static}.vleft{position:sticky;top:64px}}
+@media (max-width:900px){
+  .vleft{display:contents}   /* so the player can stay pinned while the rest of the page scrolls */
+  .vplayer.pinned{position:sticky;top:48px;z-index:15;background:var(--ground);padding:8px 16px 6px;margin:0 -16px;box-shadow:0 6px 12px -8px rgba(20,28,33,.25)}
+  .vplayer.pinned .video-card{max-width:min(100%,calc(34vh * 16 / 9));margin:0 auto}   /* at most about a third of the screen */
+}
+.tp mark{background:#f3e3a8;color:inherit;padding:0 1px}
+.vback{margin:4px 0 0}
+.alex-intro{margin:8px 0 16px}
+.alex-intro summary{cursor:pointer;font:500 14px/1.4 var(--display);color:var(--teal)}
+.alex-intro p{font-size:16px;max-width:var(--measure)}
+.banner .label a:hover{text-decoration:underline}
+@media (min-width:761px) and (max-width:1023px){.grid.cols-4.library-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* --- Topics and the glossary (D, 28 Nov 2026) --- */
+.topic-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.topic-chips a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font:400 15px/1 var(--display)}
+.topic-chips a:hover,.topic-chips a:focus-visible{border-color:var(--teal);color:var(--teal)}
+.topic-list{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 32px}
+.topic-list a{display:grid;gap:4px;padding:16px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tl-name{font:400 20px/1.3 var(--display)}
+.tl-lead{font-size:16px;color:var(--body)}
+.tl-n{font-size:14px;color:var(--muted)}
+.topic-list a:hover .tl-name,.topic-list a:focus-visible .tl-name{color:var(--teal)}
+.glossary{margin:24px 0 0}
+.gl-row{padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
+.glossary dt{font:600 19px/1.3 var(--text);color:var(--ink)}   /* the text face sets Pāli marks cleanly (word-final ā drew loose in Jost) */
+.gl-also{font:400 15px var(--text);color:var(--muted);margin-left:8px}
+.glossary dd{margin:6px 0 0}
+.gl-links{display:block;margin-top:6px;font-size:15px;color:var(--muted)}
+/* small inline links on topic, stage and glossary pages are easier to tap (28 Nov 2026) */
+.gl-links a,.book-link a,p.related a,.vmeta p.small a{display:inline-block;padding:10px 0}
+/* "On this site" above the search results (28 Nov 2026) */
+.site-links{margin:16px 0 8px;padding:12px 16px;border:1px solid var(--line-2);border-left:3px solid var(--teal);background:#fff;font:400 16px/1.6 var(--display)}
+.site-links .label{display:inline;margin-right:8px;font-size:12px}
+.site-links a{display:inline-block;padding:4px 0}
