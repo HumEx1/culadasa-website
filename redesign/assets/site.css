@@ -1,7 +1,69 @@
-/* Culadasa - redesign draft: A2 (his portrait leads) combined with D2 (cover textures), sans-serif.
-   Plain CSS, no build step.  Colours sampled from the cover of
-   The Mind Illuminated; contrast checked against WCAG AA. */
-:root{--display:"Jost",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--text:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--wrap:1120px;--measure:680px;--ground:#f5efe2;--panel:#f9f4e9;--white:#fff;--ink:#1e2a33;--body:#3a464f;--label:#7d5f1f;--muted:#5b6670;--line:#e6dfcf;--line-2:#d9cfba;--teal:#1d6f6b;--teal-dark:#14524f;--teal-2:#2a8f89;--teal-pale:#dfeeec;--gold-line:#c4972f;--pop:#a84f33;--slate:#2c4a63;--lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='60' viewBox='0 0 104 60'%3E%3Cpath d='M52 0 104 30 52 60 0 30Z M52 0V60 M0 30H104' fill='none' stroke='%23c4972f' stroke-opacity='.28' stroke-width='1'/%3E%3C/svg%3E");--ink-deep:#141c21;--sand:#dbc9ad;--row-tint:#efe6d3;--field-edge:#8c8470;--mark:#f3e3a8;--on-ink:#f3eee3;--preview-text:#e9e2d2;--video-ground:#1d1a16;--cloud-mid:#4a5f66;--footer-text:#c9c2b2;--footer-wordmark:#e3b84a;--map-ground:#e9e4d8;--byline:#5a4a36;--on-slate:#eef3f6;--on-slate-label:#e9cf9a;--on-slate-accent:#e59a78;--row-open:#f0e8d6;--wordmark:'Josefin Sans','Jost',system-ui,sans-serif;--menu:'Source Sans 3',system-ui,sans-serif;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-7:32px;--space-8:40px;--space-9:48px;--space-10:56px;--space-11:64px;--space-12:80px;--radius-pill:999px;--focus-ring:2px solid var(--teal)}   /* one restrained complementary accent to the teal */
+/* Culadasa redesign (2): the site's one stylesheet.  Plain CSS, no build step.
+   Colours, fonts and the spacing scale are custom properties in :root; colours sampled from the cover of
+   The Mind Illuminated, contrast checked against WCAG AA.  Phones are up to 760 px wide. */
+:root{
+  /* type and measure */
+  --display:"Jost",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --text:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --wrap:1120px;
+  --measure:680px;
+  /* colours */
+  --ground:#f5efe2;
+  --panel:#f9f4e9;
+  --white:#fff;
+  --ink:#1e2a33;
+  --body:#3a464f;
+  --label:#7d5f1f;
+  --muted:#5b6670;
+  --line:#e6dfcf;
+  --line-2:#d9cfba;
+  --teal:#1d6f6b;
+  --teal-dark:#14524f;
+  --teal-2:#2a8f89;
+  --teal-pale:#dfeeec;
+  --gold-line:#c4972f;
+  --pop:#a84f33;
+  --slate:#2c4a63;
+  /* the cube lattice behind the masthead and banners */
+  --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='60' viewBox='0 0 104 60'%3E%3Cpath d='M52 0 104 30 52 60 0 30Z M52 0V60 M0 30H104' fill='none' stroke='%23c4972f' stroke-opacity='.28' stroke-width='1'/%3E%3C/svg%3E");
+  /* more colours: banners, rows, footer and one-off uses */
+  --ink-deep:#141c21;
+  --sand:#dbc9ad;
+  --row-tint:#efe6d3;
+  --field-edge:#8c8470;
+  --mark:#f3e3a8;
+  --on-ink:#f3eee3;
+  --preview-text:#e9e2d2;
+  --video-ground:#1d1a16;
+  --cloud-mid:#4a5f66;
+  --footer-text:#c9c2b2;
+  --footer-wordmark:#e3b84a;
+  --map-ground:#e9e4d8;
+  --byline:#5a4a36;
+  --on-slate:#eef3f6;
+  --on-slate-label:#e9cf9a;
+  --on-slate-accent:#e59a78;
+  --row-open:#f0e8d6;
+  /* faces for the wordmark and the menu */
+  --wordmark:'Josefin Sans','Jost',system-ui,sans-serif;
+  --menu:'Source Sans 3',system-ui,sans-serif;
+  /* spacing scale (padding, margin, gap) */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-7:32px;
+  --space-8:40px;
+  --space-9:48px;
+  --space-10:56px;
+  --space-11:64px;
+  --space-12:80px;
+  /* shapes */
+  --radius-pill:999px;
+  --focus-ring:2px solid var(--teal)
+}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
 body{margin:0;color:var(--body);font:18px/1.7 var(--text);-webkit-font-smoothing:antialiased;background:var(--ground);--rule2:#3d7088}
@@ -29,7 +91,7 @@ hr{border:0;border-top:1px solid var(--line);margin:3em 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* preview bar: tells reviewers this is a draft and links to the mirror */
 .preview-bar{background:var(--ink);color:var(--preview-text);font:13px/1.5 var(--display);letter-spacing:.04em;text-align:center;padding:var(--space-2) var(--space-4)}
-/* masthead: the gold clouds from the top of the cover */
+/* masthead */
 .masthead{text-align:center;border:0}
 .wordmark{display:inline-block;text-transform:uppercase;text-decoration:none;font-family:var(--wordmark);font-weight:600;font-size:clamp(30px,4.6vw,52px);letter-spacing:.32em;text-indent:.32em;color:var(--ink);line-height:1}
 .wordmark:hover{color:var(--ink)}
@@ -52,7 +114,6 @@ hr{border:0;border-top:1px solid var(--line);margin:3em 0}
 .two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-10);align-items:start}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:var(--space-6)}
 .grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-/* hero: words, then the closed eyes (as on the cover) */
 /* cards */
 .card{display:flex;flex-direction:column;gap:var(--space-2);padding:26px;color:var(--body);text-decoration:none;height:100%;background:var(--white);border:1px solid var(--line);border-top:2px solid var(--teal-2)}
 a.card:hover{background:var(--white);color:var(--body);border-color:var(--line-2)}
@@ -77,7 +138,6 @@ a.card:hover{background:var(--white);color:var(--body);border-color:var(--line-2
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video-card h3{font-size:18px;font-weight:400;margin:var(--space-3) 0 var(--space-1);line-height:1.35}
 .audio iframe{display:block;width:100%;border:0;background:var(--white)}
-/* Q&A archive */
 .qlist{list-style:none;padding:0;margin:0}
 .qlist li{font-size:15.5px;line-height:1.6;display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--space-1) var(--space-2);margin:0 0 22px;padding-bottom:18px;border-bottom:1px solid var(--line);column-gap:14px}
 .qlist a.t{min-width:64px;text-underline-offset:3px}
@@ -108,7 +168,6 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 .steps{counter-reset:st;list-style:none;padding:0;margin:0}
 .steps>li{counter-increment:st;display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--space-5);padding:30px 0;border-top:1px solid var(--line);margin:0}
 .steps>li::before{content:counter(st);width:44px;height:44px;border-radius:50%;border:1px solid var(--pop);display:flex;align-items:center;justify-content:center;font:400 18px/1 var(--display);color:var(--pop)}
-/* teachers */
 /* quotes */
 .quotes{columns:2 360px;column-gap:var(--space-8)}
 .quote{break-inside:avoid;margin:0 0 var(--space-7);padding:26px;background:var(--panel);border:1px solid var(--line)}
@@ -119,7 +178,7 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 .convo .when{font:500 12.5px/1.5 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--label);margin-bottom:6px}
 .convo h3{margin:0 0 var(--space-1)}
 .convo .show{font-family:var(--display);color:var(--muted);margin:0 0 10px}
-/* newsletter + footer, closing on the gold clouds */
+/* newsletter and footer */
 .signup{border-top:1px solid var(--line);background:var(--panel)}
 .signup .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-8);align-items:center;padding-top:var(--space-10);padding-bottom:var(--space-10)}
 .signup form{display:flex;flex-wrap:wrap;gap:10px}
@@ -134,7 +193,6 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 .social{display:flex;gap:10px}
 .social svg{width:20px;height:20px}
 .footer .licence{grid-column:1/-1;margin:var(--space-2) 0 0;font-size:14px}
-/* compare page */
 @media (max-width:900px){
   .two,.signup .wrap{grid-template-columns:1fr;gap:28px}
   .convo{gap:6px}
@@ -152,7 +210,7 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.preview-bar,.nav,.signup,.footer{display:none}}
-/* ---- page banners in tones from the cover (requirement 10) ---- */
+/* ---- page banners ---- */
 .banner h1{margin-bottom:.3em}
 .banner .lead{max-width:var(--measure);margin:0}
 .banner .label a{text-decoration:none}
@@ -187,7 +245,7 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 .leaflet-container{font:14px var(--text)}
 .leaflet-popup-content a{font-weight:600}
 @media (max-width:760px){.map{height:320px}}
-/* ---- A2 + D2 home: his portrait leads (A2), cover textures support (D2) ---- */
+/* ---- home: his portrait leads ---- */
 .lead-hero{background:var(--ground)}
 .lead-hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-11);align-items:center;padding-top:84px;padding-bottom:84px}
 .portrait-frame{position:relative;padding:0 var(--space-5) var(--space-5) 0;max-width:440px}
@@ -206,14 +264,7 @@ mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
 .card.tone-gold{border-top-color:var(--gold-line)}
 .card.tone-ink{border-top-color:var(--pop)}
 .filters .muted{margin-left:6px}
-/* ---- banner colours: D's mid-century palette (D, 24 Nov 2026) ----
-   Six tones sampled from D's swatch card: slate #546263, sage #859891,
-   olive #888c65, mustard #ccb069, sand #dbc9ad, terracotta #b6835d.  Eight
-   tabs need eight steps, so two are deeper shades of the same family:
-   burnt terracotta #8f5f3f and deep slate #3f4b4c.  Menu order runs
-   slate, sage, olive, mustard, sand (The Book), terracotta, burnt
-   terracotta, deep slate.  Text is white on the dark steps and deep ink
-   #141c21 on the light ones, whichever reads at 4.5:1 or better. */
+/* each section's colour: the short rule under the banner label and the menu underline (see the sand banner below) */
 body[data-section="start-here"]{--rule2:#3d7088}
 body[data-section="learn"]{--rule2:#4a5d48}
 body[data-section="topics"]{--rule2:#5a5e3e}
@@ -225,10 +276,8 @@ body:not([data-group="book"]) .banner{padding:64px 0 52px}
 body:not([data-group="book"]) .banner>.wrap{position:relative}
 body:not([data-group="book"]) .banner .label::after{content:"";display:block;width:36px;margin-top:var(--space-3)}
 body:not([data-group="book"]) .banner::after{content:none}
-/* The Book (V1): the cover's clouds under a wash of the palette's sand */
 /* Teachers: the banner text runs the full width so the banner keeps the same height as the other tabs (D, 24 Nov 2026) */
 body[data-section="teachers"] .banner .lead{max-width:none}
-/* every banner the same height on desktop, whether its text runs to one line or two (D, 24 Nov 2026) */
 /* ---- header as in Option A2 (D, 24 Nov 2026: "Like this") ----
    One parchment band: CULADASA large and widely spaced, the name and dates
    under it, then the menu between two thin gold rules.  Same on every page. */
@@ -263,10 +312,9 @@ body[data-section="teachers"] .banner .lead{max-width:none}
 .cimg img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line)}
 .cimg figcaption{margin-top:6px;font-size:12px;color:var(--muted)}
 @media (max-width:760px){.convo{grid-template-columns:110px minmax(0,1fr);gap:var(--space-4);padding:var(--space-6) 0}}
-/* Essays: the original sub-heading under the title */
-/* Q&A archive: quick links to the Patreon sessions */
+/* quick links to the sections of a page (Learn) */
 .jump p{margin:0}
-/* Q&A archive: Alex's full index (D, 25 Nov 2026) */
+/* questions and their times (Alex's Q&A index) */
 .qlist li:last-child{border-bottom:0}
 .qlist .qbody p{margin:0 0 .6em}
 .qquote{margin:10px 0 12px;padding:10px 16px;border-left:3px solid var(--line-2);color:var(--body)}
@@ -275,11 +323,9 @@ body[data-section="teachers"] .banner .lead{max-width:none}
 @media (max-width:760px){.qlist li{grid-template-columns:1fr}}
 .qlist .qquote,.qlist .qquote p{font:italic 400 15.5px/1.6 var(--text)}
 .qlist .qquote .qtime{font:400 13px/1.5 var(--text)}
-/* Q&A archive: the session index leads the page; notes at the foot (D, 25 Nov 2026) */
 .jump-main{padding:0;border:0}
 .jump-main p{line-height:1.9}
-/* Q&A archive: the whole index, open and scrolling (D, 25 Nov 2026) */
-/* Q&A archive: transcription information in a pop-up (D, 25 Nov 2026) */
+/* a pop-up dialog with notes (kept for when it is used again) */
 .tinfo-open{margin:36px 0 0;padding-top:var(--space-5);border-top:1px solid var(--line)}
 .linklike{all:unset;cursor:pointer;font:500 13px/1.4 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);text-decoration:underline;text-underline-offset:4px;padding:10px 0}
 .linklike:focus-visible{outline:var(--focus-ring);outline-offset:4px}
@@ -290,17 +336,12 @@ body[data-section="teachers"] .banner .lead{max-width:none}
 .tinfo-close{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:28px;line-height:1;color:var(--ink)}
 .tinfo-close:focus-visible{outline:var(--focus-ring)}
 .tinfo .prose{padding:18px 24px 26px;overflow:auto}
-/* Q&A archive: compact session cards, each as wide as a video; a card opens out to the full row (D, 25 Nov 2026) */
-/* Q&A archive: each session is a horizontal banner (D, 25 Nov 2026) */
+/* "All sections" beside a section heading (Learn) */
 .scard-back{margin:0;font-size:14px;white-space:nowrap}
-/* a second "Close all N questions" at the end of an open list (D, 25 Nov 2026) */
-/* the active session: thin gold line round the whole banner, growing with it when opened (D, 25 Nov 2026) */
-/* the session name is also the open/close control (D, 25 Nov 2026) */
-/* the last session looked at, marked in the list at the top (D, 25 Nov 2026) */
+/* the section last looked at, marked in the quick links */
 .jump-main a.current{outline:1px solid var(--gold-line);outline-offset:3px;border-radius:2px;background:var(--panel)}
-/* the teacher last looked at: thin gold outline, as on the AMA sessions page (D, 25 Nov 2026) */
+/* the teacher last looked at: thin gold outline (D, 25 Nov 2026) */
 .tcard.active a{border-color:var(--gold-line);box-shadow:0 0 0 1px var(--gold-line);background:var(--white)}
-/* Videos: "Show all / Hide the 61 sessions", as on the AMA page (D, 25 Nov 2026) */
 /* one scoped search box: a field, then pills for where to search (D, 25 Nov 2026) */
 .search.scoped{display:block;margin:0 0 28px}
 .scoped-row{display:flex;flex-wrap:wrap;gap:10px}
@@ -374,7 +415,7 @@ body[data-section="teachers"] .banner .lead{max-width:none}
 /* results as title rows that open to show where the word appears (D, 25 Nov 2026) */
 .rrow{padding:0;border-top:1px solid var(--line)}
 .rrow h3{margin:0;font-size:inherit}
-.rr-title{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;width:100%;padding:14px 0}   /* no + on the title rows (D, 25 Nov 2026) */
+.rr-title{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;width:100%;padding:14px 0}
 .rr-name{font:400 18px/1.35 var(--display);color:var(--ink)}
 .rr-title:hover .rr-name{color:var(--teal)}
 .rr-meta{font:500 12px/1.4 var(--display);letter-spacing:.06em;color:var(--muted)}
@@ -393,8 +434,6 @@ body[data-section="book"] .section:has(> .wrap.two){padding-bottom:44px}
 body[data-section="book"] .section.book-finder{padding-top:0;border-top:0}
 /* the quote box reaches out to the left so its text lines up with the paragraphs above (D, 25 Nov 2026) */
 @media (min-width:761px){.book-lead-quote{margin-left:-27px}}
-/* Buy from Publisher spans the cover width, so it reads as part of the cover rather than floating beside it (D, 25 Nov 2026) */
-/* its normal width, centred under the cover (D, 25 Nov 2026) */
 /* Times are play buttons everywhere (D, 25 Nov 2026): ▶ 12:34 in a small outlined pill that fills on hover */
 a.play,a.tstamp,.qlist > li > a.t,li > a.t[href*="youtube.com/watch"],p.qtime a{display:inline-flex;align-items:center;gap:6px;width:max-content;height:auto;align-self:start;justify-self:start;box-sizing:border-box;padding:3px 10px 3px 8px;margin:0 6px 0 0;border:1px solid var(--teal);border-radius:var(--radius-pill);background:transparent;font:600 12.5px/1.2 var(--display);letter-spacing:.04em;color:var(--teal);text-decoration:none;white-space:nowrap;vertical-align:baseline;min-height:28px}
 a.play::before,a.tstamp::before,.qlist > li > a.t::before,li > a.t[href*="youtube.com/watch"]::before,p.qtime a::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
@@ -447,18 +486,12 @@ a.play:focus-visible,a.tstamp:focus-visible,li > a.t:focus-visible,p.qtime a:foc
 .stage-callout a{color:var(--ink);text-decoration:none}
 .stage-callout a:hover strong,.stage-callout a:focus-visible strong{color:var(--teal)}
 .stage-callout strong{font-weight:500}
-/* Redesign (2): A2 sans as the base, more open and minimal.
-   Loaded after site.css and overrides it.  Texture: one structured cube
-   lattice (from the book's geometry) behind the masthead title and on light
-   banners, faded at the edges.  Pop: a short terracotta rule on every banner.
-   The book page alone keeps the cover's clouds and cubes. */
 /* masthead: parchment with the lattice behind the title, faded towards the edges */
 .masthead.lattice{position:relative;overflow:hidden;background:var(--ground);border-bottom:0;padding:44px 20px 12px}
 .masthead.lattice::before{content:"";position:absolute;inset:0;background-image:var(--lattice);background-position:center top;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 100%);mask-image:linear-gradient(#000 0,#000 45%,transparent 100%)}
 .masthead.lattice>*{position:relative}
-/* banners: colour, never black; a terracotta rule under every label */
 .banner.slate :focus-visible{outline-color:var(--white);box-shadow:0 0 0 4px var(--slate)}
-/* the book: a sand block with the same lattice as every other banner, in gold */
+/* the book: a sand block with the lattice in gold */
 .banner.cover{padding:64px 0 52px}
 .banner.cover::before{content:"";position:absolute;inset:0;background-image:var(--lattice);opacity:1;-webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%)}
 .banner.cover>.wrap{position:relative}
@@ -476,7 +509,7 @@ a.play:focus-visible,a.tstamp:focus-visible,li > a.t:focus-visible,p.qtime a:foc
 .band-panel{background:var(--panel);border-bottom:1px solid var(--line)}
 .section + .section{border-top:0}
 .section{padding:var(--space-12) 0}
-/* footer: deep ink, gold wordmark (A2) */
+/* footer: deep ink, gold wordmark */
 .footer a{color:var(--on-ink)}
 .footer a:hover{color:var(--white)}
 .social a{display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.08);color:var(--on-ink)}
@@ -484,14 +517,6 @@ a.play:focus-visible,a.tstamp:focus-visible,li > a.t:focus-visible,p.qtime a:foc
 .footer :focus-visible{outline-color:var(--white);box-shadow:0 0 0 4px var(--ink)}
 /* every banner (except The Book) carries the same faint lattice, on its right side only */
 body:not([data-group="book"]) .banner::before{content:"";position:absolute;inset:0;opacity:1;-webkit-mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%);mask-image:linear-gradient(to left,#000 0,rgba(0,0,0,.55) 28%,transparent 60%);background-image:var(--lattice)}
-/* palette banners (see site.css): rule and label follow the text colour;
-   the lattice is white on dark steps and deep ink on light ones */
-/* A2 header: the lattice runs the full width and fades out downwards (D, 24 Nov 2026) */
-/* ======================================================================================================
-   Design review pass (D, 27 Nov 2026).
-   One sand banner, smaller and the same on every page; a smaller header; one spacing rhythm; rows that open
-   carry a chevron; visible keyboard focus; bigger tap targets; one left edge for text.
-   ====================================================================================================== */
 /* --- one sand banner on every page; the section's colour shows only in the short rule under the label --- */
 body:not([data-group="book"]) .banner,.banner.cover{position:relative;overflow:hidden;background:var(--sand);color:var(--ink-deep);border:0}
 body:not([data-group="book"]) .banner h1,body:not([data-group="book"]) .banner .label,body:not([data-group="book"]) .banner .lead,body:not([data-group="book"]) .banner p,body:not([data-group="book"]) .banner a{color:var(--ink-deep)}
@@ -651,7 +676,6 @@ main p.small{max-width:var(--measure)}
   .qlist li{grid-template-columns:84px minmax(0,1fr)}   /* one left edge for the questions, whatever the length of the time */
   .lib-main > .section:last-child{padding-bottom:var(--space-9)}   /* a Library page does not end hard against the newsletter */
 }
-/* --- round 3 of the adversarial review (27 Nov 2026) --- */
 /* sub-pages mark their section in the menu (aria-current="true") the same way the section page does */
 .menu a[aria-current="true"]{color:var(--teal);border-bottom-color:var(--rule2)}
 /* AMA questions in search results share one left edge too */
