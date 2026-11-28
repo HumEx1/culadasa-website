@@ -1,0 +1,107 @@
+"""Add the teachers' approved profile submissions to the site (docs/TEACHER_PROFILES_PLAN.md).
+
+Usage:  python3 tools/import_teacher_profiles.py <submissions.csv> <codes.csv> [--photos <folder>]
+
+- submissions.csv: the form's export (Tally > Responses > Download CSV), with only the rows the maintainers approved.
+- codes.csv: the private file from tools/make_teacher_links.py (kept outside this repository).
+- --photos: a folder of the photos already downloaded, named <slug>.jpg / .png. Without it the script tries to
+  download each photo from the link in the export.
+
+What it does: checks each row's code against the teacher's code; keeps the newest approved row per teacher; writes
+only the fields teachers agreed to publish into redesign/data/teachers.json; saves each photo as a square 800 px JPEG
+in redesign/assets/img/teachers/<slug>.jpg. The contact email and the code are never written. Then rebuild the site
+(python3 tools/build_redesign.py 2) and check the teacher pages before pushing.
+
+The column names below are the form's question labels; if the form's labels change, change them here too.
+"""
+import csv, json, sys, pathlib, re, io, argparse, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+COLS = {   # the form's labels -> what they are
+    'teacher': 'teacher', 'code': 'code',
+    'Name as you would like it shown': 'name',
+    'Photo': 'photo',
+    'Bio (up to 150 words)': 'bio',
+    'Website': 'website',
+    'Other link 1': 'link1', 'Other link 2': 'link2', 'Other link 3': 'link3',
+    'Town or region, country': 'place',
+    'How you teach': 'teaches',
+    'Languages you teach in': 'languages',
+    'I agree': 'consent',
+    'Submitted at': 'when',
+}
+
+ap = argparse.ArgumentParser()
+ap.add_argument('submissions'); ap.add_argument('codes'); ap.add_argument('--photos')
+a = ap.parse_args()
+codes = {r['slug']: r['code'] for r in csv.DictReader(open(a.codes, newline=''))}
+data_p = ROOT / 'redesign/data/teachers.json'
+data = json.loads(data_p.read_text())
+by_slug = {t['slug']: t for t in data['teachers']}
+rows = []
+for r in csv.DictReader(open(a.submissions, newline='', encoding='utf-8-sig')):
+    x = {COLS[k]: (v or '').strip() for k, v in r.items() if k in COLS}
+    rows.append(x)
+rows.sort(key=lambda x: x.get('when', ''))   # the newest approved row per teacher wins
+latest = {}
+for x in rows:
+    slug = x.get('teacher', '')
+    if slug not in by_slug:
+        print(f'skipped: unknown teacher "{slug}"'); continue
+    if codes.get(slug) != x.get('code'):
+        print(f'skipped: wrong code for {slug}'); continue
+    if not x.get('consent'):
+        print(f'skipped: no consent from {slug}'); continue
+    latest[slug] = x
+img_dir = ROOT / 'redesign/assets/img/teachers'
+img_dir.mkdir(parents=True, exist_ok=True)
+
+
+def save_photo(slug, src):
+    from PIL import Image
+    if a.photos:
+        for ext in ('jpg', 'jpeg', 'png', 'webp'):
+            f = pathlib.Path(a.photos) / f'{slug}.{ext}'
+            if f.exists():
+                im = Image.open(f); break
+        else:
+            return None
+    elif src:
+        url = src.split(',')[0].strip()
+        im = Image.open(io.BytesIO(urllib.request.urlopen(url, timeout=60).read()))
+    else:
+        return None
+    im = im.convert('RGB')
+    s = min(im.size)
+    im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width + s) // 2, (im.height + s) // 2)).resize((800, 800))
+    im.save(img_dir / f'{slug}.jpg', 'JPEG', quality=85)
+    return f'assets/img/teachers/{slug}.jpg'
+
+
+for slug, x in latest.items():
+    t = by_slug[slug]
+    if x.get('name'):
+        t['name'] = x['name']
+    bio = [p.strip() for p in re.split(r'\n\s*\n|\r\n\r\n', x.get('bio', '')) if p.strip()]
+    if bio:
+        if sum(len(p.split()) for p in bio) > 150:
+            print(f'note: {slug} bio is over 150 words; check it before publishing')
+        t['bio'] = bio
+    for k in ('website', 'place', 'teaches', 'languages'):
+        if x.get(k):
+            t[k] = x[k]
+    links = [{'url': x[k]} for k in ('link1', 'link2', 'link3') if x.get(k)]
+    if links:
+        t['links'] = links
+    t['online'] = 'online' in x.get('teaches', '').lower() or t.get('online', False)
+    try:
+        ph = save_photo(slug, x.get('photo', ''))
+        if ph:
+            t['photo'] = ph
+    except Exception as e:
+        print(f'note: photo for {slug} not saved ({e}); add it with --photos')
+    t['profile'] = 'teacher'   # sent in by the teacher
+    if t.get('place') and not t.get('lat'):
+        print(f'note: {slug} has a place but no map position; add lat/lng to show them on the map')
+data_p.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
+print(f'{len(latest)} profile(s) added to {data_p.relative_to(ROOT)}')

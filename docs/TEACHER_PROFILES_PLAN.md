@@ -79,3 +79,33 @@ The Tally details come from Tally's own help pages, checked by web search on 28 
 | Import script and photo resizing | Claude | 2 hours |
 | Sending links to 48 teachers | Owner | 1 hour |
 | Reviewing and publishing | Two maintainers | 10–15 minutes per teacher |
+
+## Built (28 Nov 2026)
+
+- **The unlisted page.** `teachers/update/` is not in any menu or link and is `noindex`.
+  - With a teacher's link, it shows what the site has for them now and the form.
+  - Until the form exists, it says "The form is not connected yet".
+  - Set the form's ID in `TALLY_FORM_ID` near the top of `tools/build_redesign.py` and rebuild.
+- **The links.** `tools/make_teacher_links.py <file outside the repository>` writes each teacher's personal link and code. Running it again keeps existing codes. It refuses to write inside the repository.
+- **The import.**
+  - `tools/import_teacher_profiles.py <export.csv> <codes.csv> [--photos <folder>]` checks each row's code and consent, and keeps the newest row per teacher.
+  - It writes only the published fields to `redesign/data/teachers.json`, and saves photos as 800 px squares in `redesign/assets/img/teachers/`.
+  - It never writes the contact email or the code. It was tested with a made-up submission, including a wrong code, and the test was undone.
+- **Profile pages** now also show the teacher's other links and languages.
+
+### The form, as the import script expects it (Tally)
+
+Hidden fields: `teacher`, `code`, `name`. Questions, with these exact labels:
+
+| Label | Type | Required |
+|---|---|---|
+| Name as you would like it shown | Short answer | Yes |
+| Photo | File upload | No |
+| Bio (up to 150 words) | Long answer | No |
+| Website | Link | No |
+| Other link 1 / Other link 2 / Other link 3 | Link | No |
+| Town or region, country | Short answer | No |
+| How you teach | Checkboxes: Online, In person, Retreats | No |
+| Languages you teach in | Short answer | No |
+| Contact email (not published) | Email | Yes |
+| I agree | Checkbox, with the consent sentence above | Yes |

@@ -419,6 +419,9 @@ def handout_map():
     return m
 
 
+# The Tally form that receives teachers' profiles (docs/TEACHER_PROFILES_PLAN.md). Empty until the group's form exists.
+TALLY_FORM_ID = ''
+
 NUMW = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
 
@@ -1326,12 +1329,46 @@ def build():
         details.append(('Based in', t.get('place') or '[Town, region, country - to come]'))
         details.append(('Teaches', t.get('teaches') or '[In person, online, retreats - to come]'))
         details.append(('Website', f'<a href="{esc(t["website"])}" rel="noopener">{esc(t["website"])}</a>' if t.get('website') else '[Website - to come]'))
+        if t.get('links'):   # sent in by the teacher (teacher profile form, 28 Nov 2026)
+            details.append(('Also', ' · '.join(f'<a href="{esc(l["url"])}" rel="noopener">{esc(l.get("label") or l["url"])}</a>' for l in t['links'])))
+        if t.get('languages'):
+            details.append(('Languages', esc(t['languages'])))
         body = f'''<header class="banner gold"><div class="wrap"><p class="label"><a href="{rr}teachers/">Teachers</a>{' · Sample profile (mock-up)' if sample else ''}</p><h1>{esc(t['name'])}</h1></div></header>
 <section class="section"><div class="wrap two"><div>{photo}</div><div class="measure">{bio}
 <dl class="facts">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in details)}</dl>
 <p class="actions"><a class="btn" href="{rr}teachers/">All teachers</a></p></div></div></section>'''
         out = page(f'teachers/{t["slug"]}/', t['name'], body, description=f'{t["name"]}, a teacher of The Mind Illuminated method certified by Culadasa.')
         # these pages sit two levels down: page() computed depth from the path, so links are already right
+
+    # ---------------------------------------------------------------- teachers update their own profile (D, 28 Nov 2026)
+    # An unlisted page (no menu, no links, noindex). Each teacher gets a link with ?teacher=<slug>&code=<code>; the page
+    # shows their current details and passes teacher, code and name to the form as hidden fields. The form service
+    # (Tally, see docs/TEACHER_PROFILES_PLAN.md) stores the submissions; a maintainer checks them and runs
+    # tools/import_teacher_profiles.py. Until TALLY_FORM_ID is set, the page says the form is not connected yet.
+    pubt = {t['slug']: {'name': t['name'], 'bio': t.get('bio', []), 'website': t.get('website', ''), 'place': t.get('place', ''), 'teaches': t.get('teaches', '')}
+            for t in teachers['teachers'] if t.get('profile') != 'sample' and not t.get('hidden')}
+    body = banner('Teachers', 'Update your profile', 'For certified teachers: what appears on your page on this site.', 'gold') + f'''
+<section class="section"><div class="wrap measure">
+<div id="tu-who"><p>This page is for certified teachers of The Mind Illuminated. Please open it from the personal link you were sent.</p></div>
+<p class="small muted">What you send is checked by two maintainers before it appears on your page. Your contact email is used only to ask you a question; it is never published. You can ask for your details to be changed or removed at any time.</p>
+<div id="tu-form"></div>
+</div></section>
+<script>
+(function () {{
+  var T = {json.dumps(pubt, ensure_ascii=False)}, FORM = {json.dumps(TALLY_FORM_ID)};
+  var q = new URLSearchParams(location.search), slug = q.get('teacher') || '', code = q.get('code') || '', t = T[slug];
+  var who = document.getElementById('tu-who'), box = document.getElementById('tu-form');
+  function esc(x) {{ return String(x || '').replace(/[&<>"]/g, function (c) {{ return {{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }}[c]; }}); }}
+  if (!t || !code) return;
+  who.innerHTML = '<p>Updating the profile of <strong>' + esc(t.name) + '</strong>. <a href="../' + esc(slug) + '/">See your page as it is now</a>.</p>'
+    + '<p class="small muted">Now on the site: ' + (t.place ? esc(t.place) : 'no place') + ' · ' + (t.teaches ? esc(t.teaches) : 'how you teach not given') + ' · ' + (t.website ? esc(t.website) : 'no website') + ' · ' + (t.bio.length ? 'a bio' : 'no bio') + '.</p>';
+  if (!FORM) {{ box.innerHTML = '<p class="stage-callout">The form is not connected yet. Please try again later, or reply to the email that brought you here.</p>'; return; }}
+  var src = 'https://tally.so/embed/' + encodeURIComponent(FORM) + '?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1'
+    + '&teacher=' + encodeURIComponent(slug) + '&code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(t.name);
+  box.innerHTML = '<iframe src="' + src + '" title="Teacher profile form" width="100%" height="1400" style="border:0" loading="lazy"></iframe>';
+}})();
+</script>'''
+    page('teachers/update/', 'Update your profile', body, description='For certified teachers: update your profile.')
 
     if V2:  # shared assets and data come from redesign/; site2.css is variant 2's own layer
         for sub in ('img', 'vendor'):
