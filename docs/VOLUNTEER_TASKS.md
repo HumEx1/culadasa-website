@@ -58,11 +58,12 @@ The transcripts are YouTube's automatic captions with Pāli terms corrected by r
 | Review the topic lists for the clouds: stages, challenges, experiences, insight, the mind, practice, daily life, traditions | 4 |
 | Write a one-line meaning for each Pāli and Sanskrit term, taken from his own glossary and teaching | 6 |
 
-## 7. Teachers (48 certified teachers) — about 26 hours
+## 7. Teachers (48 certified teachers) — about 15 hours
 
 | Task | Hours |
 |---|---|
-| Collect each teacher's bio, photo, website, town and whether they teach online, with their permission (`docs/teachers-to-fill.csv`). About 30 minutes per teacher | 24 |
+| Once the site is built, email each teacher their personal link to the profile form (`tools/make_teacher_links.py`; how it works in `docs/TEACHER_PROFILES_PLAN.md`). The owner | 1 |
+| Review each submission in the group's Tally account and publish the approved ones with `tools/import_teacher_profiles.py`. Two maintainers, 10–15 minutes per teacher | 12 |
 | Replace the 12 sample profiles with real ones as details arrive | 2 |
 
 ## 8. The website as a whole — about 20 hours
@@ -75,7 +76,7 @@ The transcripts are YouTube's automatic captions with Pāli terms corrected by r
 | Click through both sites on a phone, a tablet and a computer, in two browsers, and report anything odd | 3 |
 | Read `docs/SEO_AUDIT.md` and choose which recommendations to do | 2 |
 
-## 9. For teachers: checking and recommending — about 72 hours
+## 9. For teachers: checking and recommending — about 94 hours
 
 Jobs that need a certified teacher's judgement: checking what the site says against the teaching, and choosing what students should see first.
 
@@ -90,7 +91,7 @@ Jobs that need a certified teacher's judgement: checking what the site says agai
 | Check the stage names, levels and milestones on The Book page and the stage pages against the book | 2 |
 | Approve the topic lists for the clouds and the one-line meanings of the Pāli and Sanskrit terms (with §6) | 4 |
 | Read the new text the site adds about the teaching (`docs/NEW_TEXT_CHECKLIST.md`) for anything that misstates it | 4 |
-| Check your own profile on the Teachers page | 2 |
+| Fill in your own profile from the personal link you are emailed (bio, photo, links, where and how you teach), then check your page once it is published. About 30 minutes each | 24 |
 | Confirm the twenty topics, the words that count for each and their one-line introductions; choose each topic's video to start with (`docs/TOPICS.md`) | 8 |
 | Check the glossary meanings against his own glossary and teaching, and add missing terms | 4 |
 
@@ -104,9 +105,9 @@ Jobs that need a certified teacher's judgement: checking what the site says agai
 | 4. Writings | about 8 |
 | 5. The Mind Illuminated index | about 35 |
 | 6. Pāli, Sanskrit and topics | about 12 |
-| 7. Teachers | about 26 |
+| 7. Teachers | about 15 |
 | 8. The website as a whole | about 20 |
-| 9. For teachers | about 72 |
-| **Total** | **about 480 hours** |
+| 9. For teachers | about 94 |
+| **Total** | **about 491 hours** |
 
 The single biggest task is proofreading the transcripts (225 hours). Split across 20 people, that is about 11 hours each.
