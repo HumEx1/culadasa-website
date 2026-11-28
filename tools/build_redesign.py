@@ -420,7 +420,7 @@ def handout_map():
 
 
 # The Tally form that receives teachers' profiles (docs/TEACHER_PROFILES_PLAN.md). Empty until the group's form exists.
-TALLY_FORM_ID = ''
+TALLY_FORM_ID = '4arO7B'
 
 NUMW = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
