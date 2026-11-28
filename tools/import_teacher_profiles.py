@@ -30,7 +30,7 @@ COLS = {   # the form's labels -> what they are
     'Town or region, country': 'place',
     'How you teach': 'teaches',
     'Languages you teach in': 'languages',
-    'I agree': 'consent',
+    'I agree': 'consent', 'Untitled checkboxes field': 'consent',
     'Submitted at': 'when',
 }
 
@@ -44,8 +44,15 @@ data_p = ROOT / 'redesign/data/teachers.json'
 data = json.loads(data_p.read_text())
 by_slug = {t['slug']: t for t in data['teachers']}
 rows = []
-for r in csv.DictReader(open(a.submissions, newline='', encoding='utf-8-sig')):
-    x = {COLS[k]: (v or '').strip() for k, v in r.items() if k in COLS}
+rd = csv.reader(open(a.submissions, newline='', encoding='utf-8-sig'))
+head, n_link = [], 0
+for h in next(rd):   # Tally's own column names (test submission, 28 Nov 2026): three columns are all "Other link",
+    h = h.strip().rstrip(':')                 # and the consent checkbox comes out as "Untitled checkboxes field"
+    if h == 'Other link':
+        n_link += 1; h = f'Other link {n_link}'
+    head.append(h)
+for r in rd:
+    x = {COLS[k]: (v or '').strip() for k, v in zip(head, r) if k in COLS}
     rows.append(x)
 rows.sort(key=lambda x: x.get('when', ''))   # the newest approved row per teacher wins
 latest = {}

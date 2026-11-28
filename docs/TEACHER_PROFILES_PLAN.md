@@ -103,7 +103,7 @@ Hidden fields: `teacher`, `code`, `name`. Questions, with these exact labels:
 | Photo | File upload | No |
 | Bio (up to 150 words) | Long answer | No |
 | Website | Link | No |
-| Other link 1 / Other link 2 / Other link 3 | Link | No |
+| Other link (three times; the import numbers them 1 to 3 in order) | Link | No |
 | Town or region, country | Short answer | No |
 | How you teach | Checkboxes: Online, In person, Retreats | No |
 | Languages you teach in | Short answer | No |
