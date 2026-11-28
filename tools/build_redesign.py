@@ -1333,10 +1333,15 @@ def build():
             details.append(('Also', ' · '.join(f'<a href="{esc(l["url"])}" rel="noopener">{esc(l.get("label") or l["url"])}</a>' for l in t['links'])))
         if t.get('languages'):
             details.append(('Languages', esc(t['languages'])))
+        if t.get('email') and '@' in t['email']:   # the teacher's public email for students (D, 28 Nov 2026); written out by
+            u_, d_ = t['email'].split('@', 1)      # the script below, not in the HTML, so address harvesters miss it
+            details.append(('Email', f'<a class="t-mail" href="#" data-u="{esc(u_[::-1])}" data-d="{esc(d_[::-1])}">Show email address</a>'))
         body = f'''<header class="banner gold"><div class="wrap"><p class="label"><a href="{rr}teachers/">Teachers</a>{' · Sample profile (mock-up)' if sample else ''}</p><h1>{esc(t['name'])}</h1></div></header>
 <section class="section"><div class="wrap two"><div>{photo}</div><div class="measure">{bio}
 <dl class="facts">{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in details)}</dl>
 <p class="actions"><a class="btn" href="{rr}teachers/">All teachers</a></p></div></div></section>'''
+        if t.get('email') and '@' in t['email']:
+            body += '''<script>document.querySelectorAll('.t-mail').forEach(function (a) { var r = function (x) { return x.split('').reverse().join(''); }, m = r(a.dataset.u) + '@' + r(a.dataset.d); a.href = 'mailto:' + m; a.textContent = m; });</script>'''
         out = page(f'teachers/{t["slug"]}/', t['name'], body, description=f'{t["name"]}, a teacher of The Mind Illuminated method certified by Culadasa.')
         # these pages sit two levels down: page() computed depth from the path, so links are already right
 
@@ -1350,7 +1355,7 @@ def build():
     body = banner('Teachers', 'Update your profile', 'For certified teachers: what appears on your page on this site.', 'gold') + f'''
 <section class="section"><div class="wrap measure">
 <div id="tu-who"><p>This page is for certified teachers of The Mind Illuminated. Please open it from the personal link you were sent.</p></div>
-<p class="small muted">What you send is checked by two maintainers before it appears on your page. Your contact email is used only to ask you a question; it is never published. You can ask for your details to be changed or removed at any time.</p>
+<p class="small muted">What you send is checked by two maintainers before it appears on your page. There are two email boxes: the email for students, if you give one, appears on your page; the email for the web admin is used only to ask you a question and is never published. You can ask for your details to be changed or removed at any time.</p>
 <div id="tu-form"></div>
 </div></section>
 <script>

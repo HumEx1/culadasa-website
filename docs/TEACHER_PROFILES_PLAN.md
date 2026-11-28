@@ -59,6 +59,7 @@ The Tally details come from Tally's own help pages, checked by web search on 28 
 | Town or region, country | Yes | Shown on the page; used for the map and "Near me" once enough teachers fill it in |
 | Teaches: online, in person, retreats | Yes | Turns the Teachers filters back on |
 | Languages you teach in | Yes | |
+| Email for students to contact you | Yes | Optional. Shown on the teacher's page as a link written out by script, so simple address harvesters miss it |
 | Contact email for the maintainers | **No** | Only so a maintainer can ask a question; never published, never in the repository |
 | Consent | — | "I agree that the details above, except my contact email, may be published on culadasa.com, and I can ask for them to be changed or removed at any time." |
 | Hidden: `teacher`, `code` | No | From the link |
@@ -107,7 +108,8 @@ Hidden fields: `teacher`, `code`, `name`. Questions, with these exact labels:
 | Town or region, country | Short answer | No |
 | How you teach | Checkboxes: Online, In person, Retreats | No |
 | Languages you teach in | Short answer | No |
-| Contact email (not published) | Email | Yes |
+| Email for students (published) | Email | No |
+| Email for the web admin (not published) | Email | Yes |
 | I agree | Checkbox, with the consent sentence above | Yes |
 
 ### Photos (28 Nov 2026)

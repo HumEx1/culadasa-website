@@ -10,7 +10,7 @@ Usage:  python3 tools/import_teacher_profiles.py <submissions.csv> <codes.csv> [
 What it does: checks each row's code against the teacher's code; keeps the newest approved row per teacher; writes
 only the fields teachers agreed to publish into redesign/data/teachers.json; saves each photo as a square 800 px JPEG
 in redesign/assets/img/teachers/<slug>.jpg, centred on the face (tools/photo.py), with notes on
-photos that look too small or blurred. The contact email and the code are never written. Then rebuild the site
+photos that look too small or blurred. The contact email for the maintainers and the code are never written; the email for students is. Then rebuild the site
 (python3 tools/build_redesign.py 2) and check the teacher pages before pushing.
 
 The column names below are the form's question labels; if the form's labels change, change them here too.
@@ -30,6 +30,7 @@ COLS = {   # the form's labels -> what they are
     'Town or region, country': 'place',
     'How you teach': 'teaches',
     'Languages you teach in': 'languages',
+    'Email for students (published)': 'email',
     'I agree': 'consent', 'Untitled checkboxes field': 'consent',
     'Submitted at': 'when',
 }
@@ -97,7 +98,9 @@ for slug, x in latest.items():
         if sum(len(p.split()) for p in bio) > 150:
             print(f'note: {slug} bio is over 150 words; check it before publishing')
         t['bio'] = bio
-    for k in ('website', 'place', 'teaches', 'languages'):
+    if x.get('email') and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}', x['email'], re.I):
+        print(f"skipped: {slug} email for students is not an email address ({x['email']!r})"); x['email'] = ''
+    for k in ('website', 'place', 'teaches', 'languages', 'email'):
         if x.get(k):
             t[k] = x[k]
     for k in ('website', 'link1', 'link2', 'link3'):   # Tally's Link question accepted an email address in the test
