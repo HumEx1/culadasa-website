@@ -1,6 +1,9 @@
-/* Topics: a word cloud and a search ranked purely by number of mentions.
-   Rule (Darin, 24 Nov 2026): rank by how often a source mentions the word,
-   no other rules.  Matching: case-insensitive, accents and apostrophe styles
+/* Topics: a word cloud and a search ranked by relevance.
+   Rule (Darin, 29 Nov 2026, replacing "mentions only" of 24 Nov): within each kind, the most relevant and useful
+   first. Score = mentions, with each further mention adding less (k = 1.2) and long sources counted down against the
+   average length of their kind (b = 0.4), the standard BM25 weighting; times 3 when the searched words are in the
+   title or in a question asked in an AMA video. Teacher-pinned results, when there are any, go first. See rank()
+   below and docs/SEARCH_RANKING.md.  Matching: case-insensitive, accents and apostrophe styles
    ignored ("jhana" finds "jhāna"), at the start of a word, so "compassion"
    also counts "compassionate".  Several words match as a phrase. */
 (function () {
@@ -141,16 +144,30 @@
   }
 
   function cnt(h) { return h.count != null ? h.count : h.length; }
+  // Relevance (D, 29 Nov 2026): BM25 weighting of the mentions (k = 1.2, b = 0.4), lengths compared within each kind,
+  // times 3 for a match in the title or in an AMA question; pinned results first. All the results of one search share
+  // the same searched words, so the words' rarity, the other half of BM25, would not change the order and is left out.
+  var K1 = 1.2, B = 0.4, TITLE_BOOST = 3, PINS = window.CULADASA_PINS || {};
+  function rank(items) {
+    var tot = {}, num = {};
+    items.forEach(function (i) { var g = (GROUP[i.kind] || [9])[0]; if (i.len) { tot[g] = (tot[g] || 0) + i.len; num[g] = (num[g] || 0) + 1; } });
+    items.forEach(function (i) {
+      var g = (GROUP[i.kind] || [9])[0], avg = num[g] ? tot[g] / num[g] : 0, norm = i.len && avg ? 1 - B + B * i.len / avg : 1;
+      i.score = i.n * (K1 + 1) / (i.n + K1 * norm);
+      if (i.titleHit || (i.qa && i.qa.length)) i.score *= TITLE_BOOST;
+      if (PINS[i.url] || PINS[i.title]) i.score += 1000;
+    });
+  }
   function collect(find) {
     var items = [];
     DATA.docs.forEach(function (d) {
       var hits = find(d.text, d.f);
-      if (hits.length) items.push({ kind: TYPE_OF[d.type], label: d.type === 'Q&A' ? 'AMA' : d.type, title: d.title, url: d.url, n: cnt(hits), credit: d.credit, snips: snippets(d.text, hits, 3) });
+      if (hits.length) items.push({ kind: TYPE_OF[d.type], label: d.type === 'Q&A' ? 'AMA' : d.type, title: d.title, url: d.url, n: cnt(hits), len: d.text.length, credit: d.credit, snips: snippets(d.text, hits, 3), titleHit: find(d.title, fold(d.title)).length > 0 });
     });
     DATA.qna.forEach(function (s) {
-      var list = [], n = 0;
-      s.items.forEach(function (it) { var h = find(it.text, it.f); if (h.length) { n += cnt(h); list.push({ it: it, hits: h }); } });
-      if (n) items.push({ kind: 'ama', label: 'AMA', title: s.title, url: s.video ? vpage(s.video) : s.url, n: n, qa: list });
+      var list = [], n = 0, len = 0;
+      s.items.forEach(function (it) { len += it.text.length; var h = find(it.text, it.f); if (h.length) { n += cnt(h); list.push({ it: it, hits: h }); } });
+      if (n) items.push({ kind: 'ama', label: 'AMA', title: s.title, url: s.video ? vpage(s.video) : s.url, n: n, len: len, qa: list, titleHit: find(s.title, fold(s.title)).length > 0 });
     });
     // Video transcripts (YouTube's automatic captions, Pāli terms corrected): each result links into the video at the moment it is said.
     var wantVideo = !selected().length || SEL.video || SEL.ama;
@@ -175,13 +192,13 @@
         var first = vpage(v.id, timeAt(v, hits[0][0]));
         if (amaTitle[v.id]) {
           var a = amaItem[v.id];
-          if (a) { a.n += cnt(hits); a.snips = snips; a.first = first; }
-          else items.push({ kind: 'ama', label: 'AMA', title: amaTitle[v.id], url: vpage(v.id), n: cnt(hits), credit: 'Transcript', snips: snips, first: first });
+          if (a) { a.n += cnt(hits); a.len += v.text.length; a.snips = snips; a.first = first; }
+          else items.push({ kind: 'ama', label: 'AMA', title: amaTitle[v.id], url: vpage(v.id), n: cnt(hits), len: v.text.length, credit: 'Transcript', snips: snips, first: first, titleHit: find(amaTitle[v.id], fold(amaTitle[v.id])).length > 0 });
           return;
         }
         var it = byVid[v.id];
-        if (it) { it.n += cnt(hits); it.snips = snips; it.label = 'Video'; it.url = first; }
-        else items.push({ kind: 'video', label: 'Video', title: v.title, url: first, n: cnt(hits), credit: 'Transcript', snips: snips });
+        if (it) { it.n += cnt(hits); it.len += v.text.length; it.snips = snips; it.label = 'Video'; it.url = first; }
+        else items.push({ kind: 'video', label: 'Video', title: v.title, url: first, n: cnt(hits), len: v.text.length, credit: 'Transcript', snips: snips, titleHit: find(v.title, fold(v.title)).length > 0 });
       });
     }
     return items;
@@ -201,13 +218,14 @@
     if (wantBook && !BOOK) loadBook();
     if (BOOK) { var bi = bookItem(qm); if (bi) items.push(bi); }
     var wantVideo = !selected().length || SEL.video || SEL.ama;
-    // grouped by kind (D, 25 Nov 2026): videos, AMA sessions, writings, audio, then the book; most mentions first within each
-    items.sort(function (a, b) { return (GROUP[a.kind] || [9])[0] - (GROUP[b.kind] || [9])[0] || b.n - a.n || a.title.localeCompare(b.title); });
+    // grouped by kind (D, 25 Nov 2026): videos, AMA sessions, writings, audio, then the book; most relevant first within each (D, 29 Nov 2026)
+    rank(items);
+    items.sort(function (a, b) { return (GROUP[a.kind] || [9])[0] - (GROUP[b.kind] || [9])[0] || b.score - a.score || b.n - a.n || a.title.localeCompare(b.title); });
     var counts = { all: items.length }; items.forEach(function (i) { counts[i.kind] = (counts[i.kind] || 0) + 1; });
     drawFilters(counts);
     var on = selected(), shown = on.length ? items.filter(function (i) { return SEL[i.kind]; }) : items;
     var total = shown.reduce(function (s, i) { return s + i.n; }, 0);
-    statusEl.textContent = (near && shown.length ? 'The exact words “' + clean + '” are not in the teachings, so these are passages where ' + near.words.map(function (w) { return '“' + w + '”'; }).join(', ') + ' all appear close together. ' : '') + (shown.length ? ((wantVideo && !TR) || (wantBook && !BOOK) ? 'Still searching… ' : '') + total + (near ? ' place' + (total === 1 ? '' : 's') : ' mention' + (total === 1 ? '' : 's') + ' of “' + clean + '”') + ' in ' + shown.length + ' source' + (shown.length === 1 ? '' : 's') + ' ' + scopeText() + (near ? ', most first.' : ', most mentions first.')
+    statusEl.textContent = (near && shown.length ? 'The exact words “' + clean + '” are not in the teachings, so these are passages where ' + near.words.map(function (w) { return '“' + w + '”'; }).join(', ') + ' all appear close together. ' : '') + (shown.length ? ((wantVideo && !TR) || (wantBook && !BOOK) ? 'Still searching… ' : '') + total + (near ? ' place' + (total === 1 ? '' : 's') : ' mention' + (total === 1 ? '' : 's') + ' of “' + clean + '”') + ' in ' + shown.length + ' source' + (shown.length === 1 ? '' : 's') + ' ' + scopeText() + ', most relevant first.'
       : ((wantVideo && !TR) || (wantBook && !BOOK) ? 'Searching the video transcripts and the book… ' : '') + 'No mentions of “' + clean + '” ' + scopeText() + '.' + (on.length && items.length ? ' Press Clear to see ' + items.length + ' source' + (items.length === 1 ? '' : 's') + ' across the site.' : ' Try a shorter or different word.'));
     // Nested results (D, 25 Nov 2026): one section per kind, the same kinds as the lozenges, in the order videos, AMA sessions,
     // writings, audio, the book. Each shows its three strongest results; its title or "See all" opens the rest, and
