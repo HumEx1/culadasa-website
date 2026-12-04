@@ -95,7 +95,7 @@ Jobs that need a certified teacher's judgement: checking what the site says agai
 | Fill in your own profile from the personal link you are emailed (bio, photo, links, where and how you teach), then check your page once it is published. About 30 minutes each | 24 |
 | Confirm the twenty topics, the words that count for each and their one-line introductions; choose each topic's video to start with (`docs/TOPICS.md`) | 8 |
 | Check the glossary meanings against his own glossary and teaching, and add missing terms | 4 |
-| Choose the topic for each learning page, which decides its "Where next" (essays, handouts, stage pages, video pages; `docs/WHERE_NEXT.md`) | 4 |
+| Check the topic chosen for each essay and video page, which decides its "Where next", and choose a better one where needed (`docs/WHERE_NEXT_PAGES.md`) | 4 |
 | Check the videos, recordings and book chapters listed under "Where next" for each topic, replace any that are not really about it, and say whether three mentions is the right minimum (`docs/WHERE_NEXT.md`) | 8 |
 
 ## Totals

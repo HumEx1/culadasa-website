@@ -17,9 +17,9 @@ Each category heading opens the **ranked list** for that category on the topic's
 
 | Kind | Pages | How it ends |
 |---|---|---|
-| **Learning** | The essays, the ten stages and each stage, the topic pages, the video pages, the handouts | **Where next**, as above, on the page's topic |
+| **Learning** | The essays and the video pages | **Where next**, as above, on the page's topic |
 | **Hub** | Start here, Learn, Library, Videos, Audio, Writings, Search | No topic block: these pages are already the ways in. One short line to the next hub |
-| **Reference** | The Book, About, Teachers, Testimonials, Conversations | Fixed next steps that suit the page, for example The Book → the ten stages and finding a teacher; About → Start here |
+| **Reference** | The Book, the ten stages and each stage, the topic pages, About, Teachers, Testimonials, Conversations | Fixed next steps that suit the page, for example The Book → the ten stages and finding a teacher; About → Start here |
 
 ## The rules
 
@@ -32,8 +32,10 @@ Each category heading opens the **ranked list** for that category on the topic's
 
 ## Where it is now
 
-- Live on one page as the working example: Mindful Awareness vs Dullness (topic: attention and awareness). It replaces that page's earlier next-step row.
-- Not yet on the other learning pages; that waits for the teachers' topic choices below.
+- On all five essays and all 100 video pages (D, 4 Dec 2026). Handouts are PDFs, so they have none. The ten stages and The Book already end with their own next steps, so they have none (D).
+- The topic of each page is in `docs/WHERE_NEXT_PAGES.md`, written by the build: chosen by hand where `WHERE_NEXT_TOPIC` sets one (today only Mindful Awareness vs Dullness: attention and awareness), otherwise the topic he mentions most on that page. 10 video pages mention none of the twenty topics and have no Where next yet. The teachers review the list and choose.
+- On the meditation manual introduction, Where next replaced the end next-step row; the row at the top stays.
+- On a video page, the video being watched is left out of its own Watch list.
 
 ## Pros and cons
 
@@ -46,6 +48,6 @@ Each category heading opens the **ranked list** for that category on the topic's
 
 ## Where the teachers' help is needed
 
-- Choose the topic for each learning page (essays, handouts, stage pages, video pages).
+- Check the topic of each page in `docs/WHERE_NEXT_PAGES.md` and choose a better one where needed.
 - Check the top items listed under Watch, Listen and Read for each topic, and replace any that are not really about it with a better choice. Chosen items would then be shown first, marked "Chosen by the teachers", as the stage videos are.
 - Say whether three mentions is the right minimum.

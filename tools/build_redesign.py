@@ -334,24 +334,48 @@ def ESSAY_NEXT(slug, r):
 
 
 ESSAY_NEXT_STEPS = {   # (D, 4 Dec 2026) slug: (where on the page, label, main link, its page, link beside it, its page)
-    'meditation-manual-introduction': (('top', 'end'), 'Next step', 'The ten stages of <em>The Mind Illuminated</em>', 'ten-stages/',
+    'meditation-manual-introduction': (('top',), 'Next step',   # the end row gave way to Where next (D, 4 Dec 2026)
+                                       'The ten stages of <em>The Mind Illuminated</em>', 'ten-stages/',
                                        'About the book', 'the-book/'),
 }
 
 
-WHERE_NEXT_TOPIC = {'mindful-awareness-vs-dullness': 'attention-and-awareness'}   # learning page: its topic (D, 4 Dec 2026)
+WHERE_NEXT_TOPIC = {'mindful-awareness-vs-dullness/': 'attention-and-awareness'}   # hand-chosen topics (D, 4 Dec 2026); the teachers will review all
 WHERE_NEXT_MIN = 3   # an item is listed only with at least this many mentions (D, 4 Dec 2026, to be reviewed)
+WN_TOPICS = json.loads((D / 'topic_pages.json').read_text())['topics'] if (D / 'topic_pages.json').exists() else []
+WN_CHOSEN = []   # (page, its title, topic slug, how it was chosen, mentions) for docs/WHERE_NEXT_PAGES.md
 
 
-def where_next_topic(slug, r):
+def page_topic(page_key, title, essay=None, video=None):
+    """The topic a learning page's Where next is on (D, 4 Dec 2026: on all essays and learning pages, for the teachers to
+    review and choose). A hand choice in WHERE_NEXT_TOPIC wins; otherwise the topic he mentions most on that page, from
+    the topic pages' counts (ties go to the topic listed first). None when no topic is mentioned there."""
+    def n_on(t):
+        if essay:
+            return sum(w['n'] for w in t['writings'] if w['url'].strip('./').split('/')[-1] == essay)
+        return sum(v['n'] for k in ('videos', 'ama') for v in t[k] if v['id'] == video)
+    counts = [(n_on(t), -k, t['slug']) for k, t in enumerate(WN_TOPICS)]
+    by = {s: n for n, _, s in counts}
+    if page_key in WHERE_NEXT_TOPIC:
+        s = WHERE_NEXT_TOPIC[page_key]
+        WN_CHOSEN.append((page_key, title, s, 'chosen by hand', by.get(s, 0)))
+        return s
+    best = max(counts, default=(0, 0, None))
+    if best[0] <= 0:
+        WN_CHOSEN.append((page_key, title, None, 'no topic mentioned', 0))
+        return None
+    WN_CHOSEN.append((page_key, title, best[2], 'most mentions', best[0]))
+    return best[2]
+
+
+def where_next_topic(key, r, skip=None):
     """Where next on a learning page (D, 4 Dec 2026; framework in docs/WHERE_NEXT.md): Watch, Listen, Read, Search,
     all on the topic of the page just read. Each category heading opens the ranked list on the topic page; under it, up
-    to three items with at least WHERE_NEXT_MIN mentions. Data: redesign/data/topic_pages.json and book.json."""
-    key = WHERE_NEXT_TOPIC.get(slug)
-    f_ = D / 'topic_pages.json'
-    if not key or not f_.exists():
+    to three items with at least WHERE_NEXT_MIN mentions (skip: the video the reader is on). Data:
+    redesign/data/topic_pages.json and book.json."""
+    t = next((x for x in WN_TOPICS if x['slug'] == key), None)
+    if not t:
         return ''
-    t = next(x for x in json.loads(f_.read_text())['topics'] if x['slug'] == key)
     name = t['title'].lower()
     tp = f'{r}learn/topics/{key}/'
     tidy = lambda s: re.sub(r'\s+-\s+(Buddhist Wisdom meets Brain Science\b.*|Cul?a?d?a?s?a?\b.*)$', '', s).strip()
@@ -359,7 +383,7 @@ def where_next_topic(slug, r):
     def items(lst):
         return '<ul>' + ''.join(lst) + '</ul>' if lst else '<p class="muted">None with three or more mentions yet.</p>'
     vids = items([f'<li><a href="{r}videos/{v["id"]}/">{esc(tidy(v["title"]))}</a> <span>{n_(v["n"])}</span></li>'
-                  for v in t['videos'] if v['n'] >= WHERE_NEXT_MIN][:3])
+                  for v in t['videos'] if v['n'] >= WHERE_NEXT_MIN and v['id'] != skip][:3])
     auds = items([f'<li><a href="{esc(a["url"])}" target="_blank" rel="noopener">{esc(tidy(a["title"]))}</a> <span>{n_(a["n"])}</span></li>'
                   for a in t['audio'] if a['n'] >= WHERE_NEXT_MIN][:3])
     chs = book_chapters(t['book']['pages']) if t.get('book') else []
@@ -965,7 +989,7 @@ def build():
             sub = ''   # the original heading only repeated the title (or was a stray web-address slug)
         body = f'''<header class="banner panel"><div class="wrap measure"><p class="label">Essay · {max(1, round(words / 230))} min read</p><h1>{esc(title)}</h1>{f'<p class="lead essay-sub">{esc(sub)}</p>' if sub else ''}</div></header>
 <article class="section">{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "top")}</div>' if ESSAY_NEXT_PANEL(slug, r, "top") else ''}<div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
-{where_next_topic(slug, r) or f'<section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'}'''
+{where_next_topic(page_topic(slug + '/', title, essay=slug), r) or f'<section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'}'''
         page(slug + '/', title, body, description=f'{title}: an essay by Culadasa.')
 
     # ---------------------------------------------------------------- audio (old path)
@@ -1251,7 +1275,8 @@ def build():
     <div class="vmeta"><p class="small vfacts">{esc(facts)} · <a href="https://www.youtube.com/watch?v={i}" rel="noopener">Open on YouTube ↗</a>{' · <a href="#transcript">Transcript ↓</a>' if tv else ''}</p>{st_html}
     <p class="small vback"><a href="{rv}videos/{"?show=ama" if is_ama else "?show=talk"}">← All {"AMA videos" if is_ama else "talks"}</a></p></div></div>
   <div class="vtext">{qs}{tr}</div>
-</div></section>'''
+</div></section>
+{where_next_topic(page_topic(f'videos/{i}/', vtitle(i), video=i), rv, skip=i)}'''
         page(f'videos/{i}/', vtitle(i), add_seek(body, i), description=f'{vtitle(i)}: Culadasa on video, with {"the questions asked and " if is_ama else ""}the full transcript.')
 
     # ---------------------------------------------------------------- topics
@@ -1492,6 +1517,19 @@ def build():
 
     n = sum(1 for _ in OUT.rglob('index.html'))
     print(f'{n} pages written in {OUT.name}/')
+    if V2 and WN_CHOSEN:   # the list the teachers review (D, 4 Dec 2026)
+        names = {t['slug']: t['title'] for t in WN_TOPICS}
+        lines = ['# Where next: the topic of each page', '',
+                 'Written by `tools/build_redesign.py` each time the redesign is built; do not edit by hand. '
+                 'Each learning page ends with Where next on one topic (`docs/WHERE_NEXT.md`). The topic is chosen by hand where '
+                 '`WHERE_NEXT_TOPIC` in the build script sets one, otherwise it is the topic he mentions most on that page. '
+                 '**Teachers:** check each topic, and say which page should have a different one (any of the twenty topics on '
+                 'https://culadasa.com/redesign-2/learn/topics/). Handouts are PDFs and have no Where next.', '',
+                 '| Page | Topic | How chosen | Mentions of the topic on the page |', '|---|---|---|---|']
+        order = lambda x: (x[0].startswith('videos/'), x[1].lower())
+        for key, title, s, how, n_ in sorted(set(WN_CHOSEN), key=order, reverse=False):
+            lines.append(f'| [{title.replace("|", "/")}](https://culadasa.com/redesign-2/{key}) | {names.get(s, "none")} | {how} | {n_} |')
+        (ROOT / 'docs' / 'WHERE_NEXT_PAGES.md').write_text('\n'.join(lines) + '\n')
 
 
 if __name__ == '__main__':
