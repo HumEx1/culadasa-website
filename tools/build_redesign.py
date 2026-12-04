@@ -336,9 +336,45 @@ def ESSAY_NEXT(slug, r):
 ESSAY_NEXT_STEPS = {   # (D, 4 Dec 2026) slug: (where on the page, label, main link, its page, link beside it, its page)
     'meditation-manual-introduction': (('top', 'end'), 'Next step', 'The ten stages of <em>The Mind Illuminated</em>', 'ten-stages/',
                                        'About the book', 'the-book/'),
-    'mindful-awareness-vs-dullness': (('end',), 'Read more', 'Practising with attention and awareness: the method of <em>The Mind Illuminated</em>',
-                                      'the-book/', 'The ten stages', 'ten-stages/'),
 }
+
+
+WHERE_NEXT_TOPIC = {'mindful-awareness-vs-dullness': 'attention-and-awareness'}   # learning page: its topic (D, 4 Dec 2026)
+WHERE_NEXT_MIN = 3   # an item is listed only with at least this many mentions (D, 4 Dec 2026, to be reviewed)
+
+
+def where_next_topic(slug, r):
+    """Where next on a learning page (D, 4 Dec 2026; framework in docs/WHERE_NEXT.md): Watch, Listen, Read, Search,
+    all on the topic of the page just read. Each category heading opens the ranked list on the topic page; under it, up
+    to three items with at least WHERE_NEXT_MIN mentions. Data: redesign/data/topic_pages.json and book.json."""
+    key = WHERE_NEXT_TOPIC.get(slug)
+    f_ = D / 'topic_pages.json'
+    if not key or not f_.exists():
+        return ''
+    t = next(x for x in json.loads(f_.read_text())['topics'] if x['slug'] == key)
+    name = t['title'].lower()
+    tp = f'{r}learn/topics/{key}/'
+    tidy = lambda s: re.sub(r'\s+-\s+(Buddhist Wisdom meets Brain Science\b.*|Cul?a?d?a?s?a?\b.*)$', '', s).strip()
+    n_ = lambda n: f'{n} mention{"s" if n != 1 else ""}'
+    def items(lst):
+        return '<ul>' + ''.join(lst) + '</ul>' if lst else '<p class="muted">None with three or more mentions yet.</p>'
+    vids = items([f'<li><a href="{r}videos/{v["id"]}/">{esc(tidy(v["title"]))}</a> <span>{n_(v["n"])}</span></li>'
+                  for v in t['videos'] if v['n'] >= WHERE_NEXT_MIN][:3])
+    auds = items([f'<li><a href="{esc(a["url"])}" target="_blank" rel="noopener">{esc(tidy(a["title"]))}</a> <span>{n_(a["n"])}</span></li>'
+                  for a in t['audio'] if a['n'] >= WHERE_NEXT_MIN][:3])
+    chs = book_chapters(t['book']['pages']) if t.get('book') else []
+    reads = items([f'<li><a href="{tp}#the-book">{esc(c)}</a> <span>{len(ps)} pages</span></li>' for c, ps in chs if len(ps) >= WHERE_NEXT_MIN][:3])
+    cols = [
+        ('Watch', f'{tp}#videos', f'Videos on {name}', vids, f'All {len(t["videos"])} talks and {len(t["ama"])} AMA videos, ranked'),
+        ('Listen', f'{tp}#audio', f'Audio on {name}', auds, f'All {len(t["audio"])} recordings, ranked'),
+        ('Read', f'{tp}#the-book', f'{name.capitalize()} in <em>The Mind Illuminated</em>', reads, f'All {len(chs)} chapters, with pages'),
+        ('Search', tp, f'Everything he said about {name}', f'<p>{t["total"]} mentions across his talks, AMA answers, writings and recordings.</p>', 'Open the topic'),
+    ]
+    q = urllib.parse.quote(name)
+    return ('<section class="section tight where-next"><div class="wrap"><p class="label">Where next</p><ol class="wn-grid">'
+            + ''.join(f'<li><a class="wn-head" href="{href}"><small>{lab}</small><span>{h}</span></a>{body}<p class="book-link"><a href="{href}">{more} →</a></p></li>'
+                      for lab, href, h, body, more in cols)
+            + f'</ol><p class="small muted">Or <a href="{r}topics/?q={q}">search the teachings</a> · <a href="{r}writings/">all writings</a></p></div></section>')
 
 
 def ESSAY_NEXT_PANEL(slug, r, where):
@@ -401,17 +437,44 @@ def row(title, meta, body, key=''):
             f'<span class="rr-meta">{esc(meta)}</span></summary><div class="rr-body">{body}</div></details>')
 
 
-def row_groups(groups, show=4):
-    """Sections of title rows; each shows `show` rows, "Show all N" opens the rest, "Show fewer" closes them."""
+def row_groups(groups, show=4, ids=False):
+    """Sections of title rows; each shows `show` rows, "Show all N" opens the rest, "Show fewer" closes them.
+    ids: give each section an anchor (videos, ama-videos, writings, audio, the-book) for links from Where next."""
     out = ''
     for name, rows_ in groups:
         extra = len(rows_) - show
-        out += (f'<section class="rgroup{" open" if extra <= 0 else ""}"><h3 class="result-group"><span class="rg-name">{esc(name)}</span>'
+        id_ = f' id="{re.sub(r"[^a-z]+", "-", name.lower()).strip("-")}"' if ids else ''
+        out += (f'<section class="rgroup{" open" if extra <= 0 else ""}"{id_}><h3 class="result-group"><span class="rg-name">{esc(name)}</span>'
                 f'<span class="rg-count">{len(rows_)}</span></h3>'
                 + ''.join(r_ if k < show else f'<div class="rg-more">{r_}</div>' for k, r_ in enumerate(rows_))
                 + (f'<p class="rg-foot"><button type="button" class="linklike rg-all">Show all {len(rows_)} in {esc(name)}</button>'
                    f'<button type="button" class="linklike rg-less">Show fewer</button></p>' if extra > 0 else '') + '</section>')
     return out
+
+
+BOOK_SKIP = {'', 'Contents', 'List of Figures', 'Acknowledgments', 'Glossary', 'Notes'}
+
+
+def book_chapters(pages):
+    """The book pages of a topic grouped by chapter, most pages first (D, 4 Dec 2026). Chapter titles come from the
+    book's own running headers in redesign/data/book.json (2015 first edition, final draft); front matter, the
+    glossary and the notes are left out."""
+    f_ = D / 'book.json'
+    if not f_.exists():
+        return []
+    import collections
+    bk = json.loads(f_.read_text())['pages']
+    sub = collections.defaultdict(collections.Counter)
+    for p in bk:
+        sub[p[1]][p[2]] += 1
+    full = {ch: (ch.replace('Appendix a', 'Appendix A') + (': ' + c.most_common(1)[0][0] if c.most_common(1)[0][0] else '')) for ch, c in sub.items()}
+    chap = {p[0]: p[1] for p in bk}
+    order = {p[1]: i for i, p in reversed(list(enumerate(bk)))}
+    got = collections.defaultdict(list)
+    for p in pages:
+        if chap.get(p) not in BOOK_SKIP and p in chap:
+            got[chap[p]].append(p)
+    return [(full[ch], ps) for ch, ps in sorted(got.items(), key=lambda kv: (-len(kv[1]), order[kv[0]]))]
 
 
 def play(url, label):
@@ -648,9 +711,10 @@ def topic_pages(r):
         groups = [(g, rows_) for g, rows_ in (('Videos', vrows), ('AMA videos', arows), ('Writings', drows(st['writings'], 'Open')), ('Audio', drows(st['audio'], 'Open the recording'))) if rows_]
         b = st.get('book')
         if b:
-            pg = ', '.join(b['pages'][:40]) + (f' and {len(b["pages"]) - 40} more' if len(b['pages']) > 40 else '')
-            groups.append(('The Book', [row('The Mind Illuminated', f"{b['n']} places · first edition, 2015",
-                                            f'<p>In the book, on pages {esc(pg)}. Page numbers are from the 2015 first edition; later editions may differ.</p><p class="rr-open"><a href="{rr}the-book/">About the book →</a></p>')]))
+            chs = book_chapters(b['pages'])
+            ch_html = '<ul class="book-chapters">' + ''.join(f'<li><strong>{esc(c)}</strong> · {len(ps)} page{"s" if len(ps) != 1 else ""}: {esc(", ".join(ps))}</li>' for c, ps in chs) + '</ul>'
+            groups.append(('The Book', [row('The Mind Illuminated', f"{b['n']} places on {sum(len(ps) for c, ps in chs)} pages · first edition, 2015",
+                                            f'<p>By chapter, most pages first. Page numbers are from the 2015 first edition; later editions may differ.</p>{ch_html}<p class="rr-open"><a href="{rr}the-book/">About the book →</a></p>')]))
         pin = st.get('pin')
         pin_html = ''
         if pin:
@@ -667,7 +731,7 @@ def topic_pages(r):
         body = banner(f'<a href="{rr}learn/topics/">Topics</a>', esc(st['title']), esc(st['lead']), 'gold') + f'''
 {pin_html}
 <section class="section tight"><div class="wrap measure">{intro}</div></section>
-<section class="section"><div class="wrap"><h2>Where he talks about it</h2><p class="rr-hint">Select a title to see where it’s mentioned.</p>{row_groups(groups)}</div></section>'''
+<section class="section"><div class="wrap"><h2>Where he talks about it</h2><p class="rr-hint">Select a title to see where it’s mentioned.</p>{row_groups(groups, ids=True)}</div></section>'''
         page(f'learn/topics/{st["slug"]}/', st['title'], body, description=f'{st["title"]}: everything Culadasa said about it, in his talks, AMA videos, writings and recordings.')
     # the list of topics
     items = ''.join(f'<li><a href="{t["slug"]}/"><span class="tl-name">{esc(t["title"])}</span><span class="tl-lead">{esc(t["lead"])}</span><span class="tl-n">{t["total"]} mentions</span></a></li>' for t in sorted(data, key=lambda x: azkey(x['title'])))
@@ -901,7 +965,7 @@ def build():
             sub = ''   # the original heading only repeated the title (or was a stray web-address slug)
         body = f'''<header class="banner panel"><div class="wrap measure"><p class="label">Essay · {max(1, round(words / 230))} min read</p><h1>{esc(title)}</h1>{f'<p class="lead essay-sub">{esc(sub)}</p>' if sub else ''}</div></header>
 <article class="section">{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "top")}</div>' if ESSAY_NEXT_PANEL(slug, r, "top") else ''}<div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
-<section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'''
+{where_next_topic(slug, r) or f'<section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'}'''
         page(slug + '/', title, body, description=f'{title}: an essay by Culadasa.')
 
     # ---------------------------------------------------------------- audio (old path)

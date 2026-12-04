@@ -779,3 +779,21 @@ main p.small{max-width:var(--measure)}
 .site-links{margin:var(--space-4) 0 var(--space-2);padding:var(--space-3) var(--space-4);border:1px solid var(--line-2);border-left:3px solid var(--teal);background:var(--white);font:400 16px/1.6 var(--display)}
 .site-links .label{display:inline;margin-right:var(--space-2);font-size:12px}
 .site-links a{display:inline-block;padding:var(--space-1) 0}
+
+/* Where next on a learning page (D, 4 Dec 2026; docs/WHERE_NEXT.md), in the ten stages list style */
+.wn-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:0 var(--space-7)}
+.wn-grid > li{border-top:1px solid var(--line);padding:14px 0 var(--space-5)}
+.wn-head{display:block;color:var(--ink);text-decoration:none;margin-bottom:var(--space-2)}
+.wn-head small{display:block;font:500 13px/1.6 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--label)}
+.wn-head span{font:400 18px/1.45 var(--text)}
+.wn-head span::after{content:" →";color:var(--teal)}
+.wn-head:hover span,.wn-head:focus-visible span{color:var(--teal)}
+.wn-head:focus-visible{outline:var(--focus-ring);outline-offset:3px}
+.wn-grid ul{list-style:none;padding:0;margin:0}
+.wn-grid ul li{padding:0 0 8px;font-size:15px;line-height:1.45}
+.wn-grid ul li span{display:block;font-size:13px;color:var(--muted)}
+.wn-grid p{font-size:15px;margin:0}
+.wn-grid .book-link{margin-top:var(--space-2)}
+.book-chapters{margin:var(--space-2) 0;padding-left:1.1em}
+.book-chapters li{margin:0 0 6px}
+.book-chapters strong{font-weight:600}

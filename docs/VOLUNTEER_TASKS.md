@@ -77,7 +77,7 @@ The transcripts are YouTube's automatic captions with Pāli terms corrected by r
 | Click through both sites on a phone, a tablet and a computer, in two browsers, and report anything odd | 3 |
 | Read `docs/SEO_AUDIT.md` and choose which recommendations to do | 2 |
 
-## 9. For teachers: checking and recommending — about 94 hours
+## 9. For teachers: checking and recommending — about 106 hours
 
 Jobs that need a certified teacher's judgement: checking what the site says against the teaching, and choosing what students should see first.
 
@@ -95,6 +95,8 @@ Jobs that need a certified teacher's judgement: checking what the site says agai
 | Fill in your own profile from the personal link you are emailed (bio, photo, links, where and how you teach), then check your page once it is published. About 30 minutes each | 24 |
 | Confirm the twenty topics, the words that count for each and their one-line introductions; choose each topic's video to start with (`docs/TOPICS.md`) | 8 |
 | Check the glossary meanings against his own glossary and teaching, and add missing terms | 4 |
+| Choose the topic for each learning page, which decides its "Where next" (essays, handouts, stage pages, video pages; `docs/WHERE_NEXT.md`) | 4 |
+| Check the videos, recordings and book chapters listed under "Where next" for each topic, replace any that are not really about it, and say whether three mentions is the right minimum (`docs/WHERE_NEXT.md`) | 8 |
 
 ## Totals
 
@@ -108,7 +110,7 @@ Jobs that need a certified teacher's judgement: checking what the site says agai
 | 6. Pāli, Sanskrit and topics | about 12 |
 | 7. Teachers | about 19 |
 | 8. The website as a whole | about 20 |
-| 9. For teachers | about 94 |
-| **Total** | **about 495 hours** |
+| 9. For teachers | about 106 |
+| **Total** | **about 507 hours** |
 
 The single biggest task is proofreading the transcripts (225 hours). Split across 20 people, that is about 11 hours each.
