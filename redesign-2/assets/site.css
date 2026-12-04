@@ -798,3 +798,4 @@ main p.small{max-width:var(--measure)}
 .book-chapters li{margin:0 0 6px}
 .book-chapters strong{font-weight:600}
 
+.wn-title{margin:0 0 var(--space-5)}   /* Where next heads the four categories below it (D, 4 Dec 2026) */

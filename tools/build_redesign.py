@@ -395,7 +395,7 @@ def where_next_topic(key, r, skip=None):
         ('Search', tp, f'All of Culadasa’s teachings on {name}', f'<p>{t["total"]} mentions across his talks, AMA answers, writings and recordings.</p>', 'Open the topic'),
     ]
     q = urllib.parse.quote(name)
-    return ('<section class="section tight where-next"><div class="wrap"><p class="label">Where next</p><ol class="wn-grid">'
+    return (f'<section class="section tight where-next"><div class="wrap"><h2 class="wn-title">Where next: more on {name}</h2><ol class="wn-grid">'
             + ''.join(f'<li><a class="wn-head" href="{href}"><small>{lab}</small><span>{h}</span></a>{body}<p class="book-link"><a href="{href}">{more} →</a></p></li>'
                       for lab, href, h, body, more in cols)
             + f'</ol><p class="small muted">Or <a href="{r}topics/?q={q}">search the teachings</a> · <a href="{r}writings/">all writings</a></p></div></section>')

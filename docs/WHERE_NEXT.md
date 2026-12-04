@@ -28,7 +28,7 @@ Each category heading opens the **ranked list** for that category on the topic's
 - **Up to three items** in each category, in ranked order.
 - **The book by chapter.** Book pages come from the index of the 2015 first edition (final draft) in `redesign/data/book.json`. Each page carries its chapter, and each chapter's full title comes from the book's own running headers, for example "Stage Four: Continuous Attention and Overcoming Gross Distraction and Strong Dullness". The contents, glossary and notes are left out. Chapters are listed by how many pages mention the topic. On the topic pages, The Book now lists every chapter with its page numbers.
 - **The data** comes from the topic pages (`redesign/data/topic_pages.json`, built by `tools/build_topic_pages.py`; see `docs/TOPICS.md`), so Where next updates whenever the topics are rebuilt.
-- **Look:** the style of the ten stages page: thin rules, gold labels, teal arrows, no boxes or filled buttons.
+- **Look:** the style of the ten stages page: thin rules, gold labels, teal arrows, no boxes or filled buttons. The section heading names the topic, "Where next: more on insight", in the site's section-heading size, so it reads as the parent of the four categories (D, 4 Dec 2026).
 
 ## Where it is now
 
