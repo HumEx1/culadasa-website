@@ -333,6 +333,16 @@ def ESSAY_NEXT(slug, r):
     return ' · '.join(f'<a href="{r}{h}">{esc(t)} →</a>' for t, h in steps.get(slug, [('Learn', 'learn/')]))
 
 
+def ESSAY_NEXT_PANEL(slug, r, where):
+    """A prominent next-step panel under the banner and again after the essay (D, 4 Dec 2026): from the introduction
+    to the meditation manual on to the ten stages, with the book beside it. Other essays have none."""
+    if slug != 'meditation-manual-introduction':
+        return ''
+    return (f'<aside class="stage-callout next-step {where}" aria-label="Next step"><p class="label">Next step</p>'
+            f'<div class="actions"><a class="btn" href="{r}ten-stages/"><span>Next: The ten stages of <em>The Mind Illuminated</em> →</span></a>'
+            f'<a class="btn ghost" href="{r}the-book/">About the book →</a></div></aside>')
+
+
 def clean_essay(raw):
     s = re.sub(r'\s(style|class|id)="[^"]*"', '', raw)
     s = re.sub(r'<h2[^>]*>.*?</h2>', '', s, count=1, flags=re.S)
@@ -870,7 +880,7 @@ def build():
         if sub and (norm_t(sub) == norm_t(title) or sub == slug):
             sub = ''   # the original heading only repeated the title (or was a stray web-address slug)
         body = f'''<header class="banner panel"><div class="wrap measure"><p class="label">Essay · {max(1, round(words / 230))} min read</p><h1>{esc(title)}</h1>{f'<p class="lead essay-sub">{esc(sub)}</p>' if sub else ''}</div></header>
-<article class="section"><div class="wrap measure prose">{clean_essay(raw)}</div></article>
+<article class="section">{f'<div class="wrap">{ESSAY_NEXT_PANEL(slug, r, "top")}</div>' if ESSAY_NEXT_PANEL(slug, r, "top") else ''}<div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
 <section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'''
         page(slug + '/', title, body, description=f'{title}: an essay by Culadasa.')
 
