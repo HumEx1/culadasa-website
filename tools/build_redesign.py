@@ -352,10 +352,18 @@ def clean_essay(raw):
     s = s.replace('https://culadasa.com/', '../')
     s = re.sub(r'<a[^>]*(justanotherwp|dacremabotanicals)[^>]*>.*?</a>', '', s, flags=re.S)  # host spam on the old pages
     s = re.sub(r'<p>\s*(Powered by WooCommerce error|Powered by)?\s*</p>', '', s)  # the words left over from the hidden spam advert
-    paras = [p.strip() for p in re.split(r'\n\s*\n', s) if p.strip()]
+    # Each line of the old pages is one paragraph or list line (D, 4 Dec 2026): the WordPress text marked his paragraph
+    # breaks with plain line breaks, which browsers ignore, so a line with no paragraph tag of its own becomes one.
+    # A stray closing tag at the start of such a line (the meditation manual introduction has one) is dropped.
     out = []
-    for p in paras:
-        out.append(p if re.match(r'<(p|ul|ol|h\d|blockquote)', p) else f'<p>{p}</p>')
+    for p in (x.strip() for x in s.split('\n')):
+        if not p:
+            continue
+        if re.match(r'<(/?(p|ul|ol|li|h\d|blockquote|div)\b|b><p)', p) and not re.match(r'</p>\s*[^<\s]', p):
+            out.append(p)
+        else:
+            p = re.sub(r'^</p>\s*|\s*</p>$', '', p)
+            out.append(f'<p>{p}</p>')
     return '\n'.join(out)
 
 
