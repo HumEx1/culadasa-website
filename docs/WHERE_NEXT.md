@@ -54,9 +54,44 @@ Each category heading opens the **ranked list** for that category on the topic's
 
 ## The book at the top of each page
 
-Added 4 December 2026 at the owner's request, for readers with *The Mind Illuminated* in hand. Every essay, video page, stage page and topic page opens with **Read this in *The Mind Illuminated***: the page numbers to turn to, by chapter.
+Added 4 December 2026 at the owner's request, for readers with *The Mind Illuminated* in hand, and simplified the same day to one link. Every essay, video page, stage page and topic page opens with **Read more about this in *The Mind Illuminated* →**. It opens Search with only The Book switched on and the page's words already in the box, so the reader sees the pages to turn to (2015 first edition). On a stage page the link also gives the stage's chapter and pages, for example "Stage Four, pp. 122–147".
 
-- Essays, video pages and topic pages: the three chapters with the most pages on the page's topic (the same topic as its Where next), each with its pages as short ranges; then "All N chapters, with pages", which opens the full list on the topic page, and "Search the book", which opens Search with only The Book switched on.
-- Stage pages: the stage's own chapter and its page range.
-- Page numbers are from the 2015 first edition, and the line says so. Audio recordings have no pages of their own yet, so they have no book line.
-- Code: `in_book()` in `tools/build_redesign.py`; style `.in-book` in `redesign/assets/site.css`.
+The words for each page were chosen one by one, and each search was checked against the book's index so that the right chapters come up first. Most are the book's own indexed teaching terms, which also show short phrases and every place by page. Code: `BOOK_Q_TOPIC`, `BOOK_Q_ESSAY`, `BOOK_Q_STAGE` and `in_book()` in `tools/build_redesign.py`.
+
+| Page | Words searched | Places | Where most of them are |
+|---|---|---|---|
+| Topic: dullness | dullness | 338 | Stage Five, Stage Four |
+| Topic: mind-wandering | mind-wandering | 84 | Stage Two |
+| Topic: distraction | distraction | 406 | Stage Four, Stage Three |
+| Topic: forgetting | forgetting | 79 | Stage Three |
+| Topic: attention and awareness | peripheral awareness | 288 | First Interlude |
+| Topic: metacognition | metacognitive | 91 | Stage Six, Stage Eight |
+| Topic: mindfulness | mindfulness | 332 | First and Third Interludes |
+| Topic: the mind-system | mind-system | 163 | Fifth and Seventh Interludes |
+| Topic: unification | unification | 167 | Stage Eight |
+| Topic: purification | purification | 32 | Stage Four, Seventh Interlude |
+| Topic: pīti | piti | 171 | Appendix D, Sixth Interlude |
+| Topic: jhāna | jhana | 520 | Appendix D |
+| Topic: insight | insight | 304 | Sixth and Seventh Interludes |
+| Topic: awakening | awakening | 89 | Introduction |
+| Topic: the Dark Night | dark night | 13 | Sixth Interlude, Appendix E |
+| Topic: equanimity | equanimity | 127 | Appendix D, Stages Nine and Ten |
+| Topic: loving-kindness | metta | 29 | Appendix C |
+| Topic: craving | craving | 63 | Appendix E |
+| Topic: pain | pain | 110 | Stage Four |
+| Topic: daily life | daily life | 67 | Second and Third Interludes |
+| Essays: Introduction to the Meditation Manual; Amount of Concentration Needed for Awakening | access concentration | 28 | Appendix D, Stage Six |
+| Essay: Mindful Awareness vs Dullness | dullness | 338 | Stage Five, Stage Four |
+| Essays: the two on daily life | daily life | 67 | Second and Third Interludes |
+| Stage One | diligence | 21 pages | Stage One |
+| Stage Two | mind-wandering | 84 | Stage Two |
+| Stage Three | forgetting | 79 | Stage Three |
+| Stage Four | gross distraction | 78 | Stage Four |
+| Stage Five | subtle dullness | 124 | Stage Five |
+| Stage Six | subtle distraction | 86 | Stage Six |
+| Stage Seven | effortless attention | 43 pages | Stage Seven |
+| Stage Eight | mental pliancy | 54 pages | Stage Eight |
+| Stage Nine | tranquility | 65 | Stage Nine |
+| Stage Ten | equanimity | 127 | Appendix D, Stages Nine and Ten |
+
+Video pages use the words of their topic (`docs/WHERE_NEXT_PAGES.md`); the 10 with no topic have no link yet. Audio recordings have no pages of their own, so they have no link. "Places" counts the places an indexed term is in the book; "pages" means the words are not an indexed term, so Search lists the pages that have them all.
