@@ -326,23 +326,32 @@ BOOK_STAGE_TITLES = [
 def ESSAY_NEXT(slug, r):
     """Where each essay sits in the journey (D, 25 Nov 2026: a next step after reading, back into the journey)."""
     steps = {'meditation-manual-introduction': [('Start here', 'start-here/'), ('Learn: the method', 'learn/#the-method')],
-             'mindful-awareness-vs-dullness': [('Start here', 'start-here/'), ('Learn: the basics', 'learn/#the-basics')],
+             'mindful-awareness-vs-dullness': [('Learn: the basics', 'learn/#the-basics')],   # not Start here, where readers came from (D, 4 Dec 2026)
              'amount-of-concentration-needed-for-awakening': [('Learn: going deeper', 'learn/#going-deeper')],
              'daily-life-practice': [('Start here', 'start-here/'), ('Learn: daily life', 'learn/#daily-life')],
              'cultivating-mindfulness-in-daily-life': [('Learn: daily life', 'learn/#daily-life')]}
     return ' · '.join(f'<a href="{r}{h}">{esc(t)} →</a>' for t, h in steps.get(slug, [('Learn', 'learn/')]))
 
 
+ESSAY_NEXT_STEPS = {   # (D, 4 Dec 2026) slug: (where on the page, label, main link, its page, link beside it, its page)
+    'meditation-manual-introduction': (('top', 'end'), 'Next step', 'The ten stages of <em>The Mind Illuminated</em>', 'ten-stages/',
+                                       'About the book', 'the-book/'),
+    'mindful-awareness-vs-dullness': (('end',), 'Read more', 'Practising with attention and awareness: the method of <em>The Mind Illuminated</em>',
+                                      'the-book/', 'The ten stages', 'ten-stages/'),
+}
+
+
 def ESSAY_NEXT_PANEL(slug, r, where):
-    """A prominent next-step panel under the banner and again after the essay (D, 4 Dec 2026): from the introduction
-    to the meditation manual on to the ten stages, with the book beside it. Other essays have none."""
-    if slug != 'meditation-manual-introduction':
+    """A prominent next step on an essay (D, 4 Dec 2026): on to the book or the ten stages. Essays not in
+    ESSAY_NEXT_STEPS have none."""
+    if slug not in ESSAY_NEXT_STEPS or where not in ESSAY_NEXT_STEPS[slug][0]:
         return ''
+    _, label, main, main_href, side, side_href = ESSAY_NEXT_STEPS[slug]
     # Styled after the ten stages page (D, 4 Dec 2026): a hairline row like a stage in its list, a gold label, the
     # title with a teal arrow, and the book link as on that page.
     return (f'<nav class="next-step {where}" aria-label="Next step">'
-            f'<a class="next-main" href="{r}ten-stages/"><small>Next step</small><span>The ten stages of <em>The Mind Illuminated</em></span></a>'
-            f'<p class="book-link"><a href="{r}the-book/">About the book →</a></p></nav>')
+            f'<a class="next-main" href="{r}{main_href}"><small>{label}</small><span>{main}</span></a>'
+            f'<p class="book-link"><a href="{r}{side_href}">{side} →</a></p></nav>')
 
 
 def clean_essay(raw):
