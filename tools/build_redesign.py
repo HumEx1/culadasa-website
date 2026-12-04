@@ -624,7 +624,7 @@ def stage_pages(r):
 <section class="section"><div class="wrap"><h2>Where he talks about Stage {W}</h2><p class="rr-hint">Select a title to see where it’s mentioned.</p>{row_groups(groups)}
 <nav class="stage-nav" aria-label="Stages">{prev_}<a href="{rr}ten-stages/">All ten stages</a>{next_}</nav></div></section>'''
         body = body.replace('<h1 class="long">', '<h1>', 1).replace('<h1>', '<h1 class="stage">', 1)   # one title size for all ten stages (round 3, 27 Nov 2026)
-        page(f'ten-stages/stage-{n}/', f'Stage {W}: {name}', body, description=f'Stage {W} of The Mind Illuminated, {name}: a video to start with and all of Culadasa’s teachings on it.')
+        page(f'ten-stages/stage-{n}/', f'Stage {W}: {name}', body, description=f'Stage {W} of The Mind Illuminated, {name}: a video to start with, and all of Culadasa’s teachings on the stage.')
     # the overview
     r1 = '../'
     items = ''.join(f'''<li><a href="stage-{st['n']}/"><span><small>{STAGES[st['n'] - 1][1]}</small>{esc(STAGES[st['n'] - 1][0])}<em class="stage-count">{total(st)} mentions</em></span></a></li>''' for st in data)
@@ -637,7 +637,7 @@ def stage_pages(r):
 <p class="muted small">The videos to start with are chosen for now by where he talks about each stage longest. The teachers will choose them.</p>
 <p class="book-link"><a href="../the-book/">About <em>The Mind Illuminated</em> and its method →</a></p>
 </div></section>'''
-    page('ten-stages/', 'The ten stages', body, description='The ten stages of The Mind Illuminated, each with a video to start with and all of Culadasa’s teachings on it.')
+    page('ten-stages/', 'The ten stages', body, description='The ten stages of The Mind Illuminated, each with a video to start with, and all of Culadasa’s teachings on the stage.')
 
 
 # The glossary (D, 28 Nov 2026): Pāli and method terms, each with a one-line meaning. The meanings are a first draft
@@ -756,15 +756,15 @@ def topic_pages(r):
 {pin_html}
 <section class="section tight"><div class="wrap measure">{intro}</div></section>
 <section class="section"><div class="wrap"><h2>Where he talks about it</h2><p class="rr-hint">Select a title to see where it’s mentioned.</p>{row_groups(groups, ids=True)}</div></section>'''
-        page(f'learn/topics/{st["slug"]}/', st['title'], body, description=f'{st["title"]}: all of Culadasa’s teachings on it, from his talks, AMA videos, writings and recordings.')
+        page(f'learn/topics/{st["slug"]}/', st['title'], body, description=f'{st["title"]}: all of Culadasa’s teachings on the topic, from his talks, AMA videos, writings and recordings.')
     # the list of topics
     items = ''.join(f'<li><a href="{t["slug"]}/"><span class="tl-name">{esc(t["title"])}</span><span class="tl-lead">{esc(t["lead"])}</span><span class="tl-n">{t["total"]} mentions</span></a></li>' for t in sorted(data, key=lambda x: azkey(x['title'])))
-    body = banner('<a href="../">Learn</a>', 'Topics', 'The questions students bring, each with Culadasa’s teachings on it.', 'gold') + f'''
+    body = banner('<a href="../">Learn</a>', 'Topics', 'The questions students bring, each with Culadasa’s teachings on the topic.', 'gold') + f'''
 <section class="section"><div class="wrap">
-<p class="measure">Each topic gathers Culadasa’s teachings on it from his talks, AMA videos, writings and recordings, with a video to start with. The list is a first draft for the teachers to confirm. The <a href="../glossary/">glossary</a> gives a short meaning for each Pāli and method term.</p>
+<p class="measure">Each topic page gathers Culadasa’s teachings on the topic from his talks, AMA videos, writings and recordings, with a video to start with. The list is a first draft for the teachers to confirm. The <a href="../glossary/">glossary</a> gives a short meaning for each Pāli and method term.</p>
 <ul class="topic-list">{items}</ul>
 </div></section>'''
-    page('learn/topics/', 'Topics', body, description='The teaching topics of The Mind Illuminated Path, each with all of Culadasa’s teachings on it.')
+    page('learn/topics/', 'Topics', body, description='The teaching topics of The Mind Illuminated Path, each with all of Culadasa’s teachings on the topic.')
     # the glossary
     rows_ = ''
     for term, also, meaning, slug in sorted(GLOSSARY, key=lambda g: azkey(g[0])):
@@ -923,12 +923,12 @@ def build():
     # Topics and the glossary follow the ten stages (D, 28 Nov 2026)
     _tp = json.loads((D / 'topic_pages.json').read_text())['topics'] if (D / 'topic_pages.json').exists() else []
     learn_topics = (f'<section class="section tight learn-topics"><div class="wrap"><p class="label">Topics</p><h2>The questions students bring</h2>'
-                    f'<p class="measure">Each topic gathers Culadasa’s teachings on it, with a video to start with. The list is a first draft for the teachers to confirm.</p><p class="topic-chips">'
+                    f'<p class="measure">Each topic page gathers Culadasa’s teachings on the topic, with a video to start with. The list is a first draft for the teachers to confirm.</p><p class="topic-chips">'
                     + ''.join(f'<a href="{r}learn/topics/{t["slug"]}/">{esc(t["title"])}</a>' for t in sorted(_tp, key=lambda x: azkey(x['title'])))
                     + f'</p><p class="actions"><a class="btn ghost" href="{r}learn/topics/">All topics →</a><a class="btn ghost" href="{r}learn/glossary/">Glossary →</a></p></div></section>') if _tp else ''
     # The ten stages first (D, 25 Nov 2026): the foundation of the method, so they open Learn
     learn_stages = (f'<section class="section tight learn-stages"><div class="wrap"><p class="label">The foundation of the method</p>'
-                    f'<h2>The ten stages</h2><p class="measure">The map of the whole path in <em>The Mind Illuminated</em>. Open a stage for a video to start with and all of Culadasa’s teachings on it.</p>'
+                    f'<h2>The ten stages</h2><p class="measure">The map of the whole path in <em>The Mind Illuminated</em>. Open a stage for a video to start with, and all of Culadasa’s teachings on that stage.</p>'
                     f'<ol class="stages linked compact-grid">' + ''.join(f'<li><a href="{r}ten-stages/stage-{k + 1}/"><span><small>{lvl}</small>{esc(n)}</span></a></li>' for k, (n, lvl) in enumerate(STAGES))
                     + f'</ol><p class="actions"><a class="btn" href="{r}ten-stages/">The ten stages in his words →</a></p></div></section>')
     jump = ('<section class="section tight"><div class="wrap"><nav class="jump jump-main learn-jump" id="learn-sections" aria-label="Sections of the path">'
@@ -957,7 +957,7 @@ def build():
 </div></section>
 {book_finder(r)}
 <section class="section"><div class="wrap"><p class="label">The ten stages</p><h2>From the first sit to equanimity</h2>
-<p class="muted">Open a stage for a video to start with and all of Culadasa’s teachings on it, from his talks, AMA videos, writings and recordings, much of it after the book.</p>
+<p class="muted">Open a stage for a video to start with, and all of Culadasa’s teachings on that stage, from his talks, AMA videos, writings and recordings, much of it after the book.</p>
 <ol class="stages linked">{''.join(f'<li><a href="{r}ten-stages/stage-{k + 1}/"><span><small>{lvl}</small>{esc(n)}</span></a></li>' for k, (n, lvl) in enumerate(STAGES))}</ol>
 <p class="actions" style="margin-top:22px"><a class="btn ghost" href="{r}ten-stages/">The ten stages in his words →</a></p>
 <p class="muted small" style="margin-top:18px">Milestones: continuous attention to the meditation object (after stage 3); sustained exclusive focus of attention (after stage 6); effortless stability of attention (after stage 7); persistence of the mental qualities of an adept (after stage 10).</p></div></section>

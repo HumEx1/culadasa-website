@@ -271,7 +271,7 @@
   }
 
   // A search for a stage ("stage 4", "stage four", "fourth stage") or for "ten stages" first offers that stage's page,
-  // with a video to start with and all of Culadasa’s teachings on it (D, 25 Nov 2026; wording D, 4 Dec 2026)
+  // with a video to start with and all of Culadasa’s teachings on the topic (D, 25 Nov 2026; wording D, 4 Dec 2026)
   var STAGE_NAMES = ['Establishing a practice', 'Overcoming mind-wandering', 'Overcoming forgetting', 'Overcoming gross distraction and strong dullness',
     'Overcoming subtle dullness and increasing mindfulness', 'Subduing subtle distractions', 'Unifying the mind', 'Pacifying the senses',
     'Calming the intensity of meditative joy', 'Tranquility and equanimity'];   // named by what each stage achieves (D, 26 Nov 2026)
@@ -295,8 +295,8 @@
     }
     var T = window.CULADASA_TOPICS || {}, key = f.replace(/-/g, ' ').replace(/^the /, '');   // a topic word offers its page (28 Nov 2026)
     var tp = T[key] || (/s$/.test(key) && T[key.slice(0, -1)]) || (/es$/.test(key) && T[key.slice(0, -2)]);   // plurals too
-    if (tp) return '<p class="stage-callout"><a href="' + base + 'learn/topics/' + tp[0] + '/"><strong>' + esc(tp[1]) + '</strong> - a video to start with, and all of Culadasa’s teachings on it →</a></p>';
-    if (/^(the )?(10|ten) stages?$/.test(f)) return '<p class="stage-callout"><a href="' + base + 'ten-stages/"><strong>The ten stages</strong> - each stage with a video to start with, and all of Culadasa’s teachings on it →</a></p>';
+    if (tp) return '<p class="stage-callout"><a href="' + base + 'learn/topics/' + tp[0] + '/"><strong>' + esc(tp[1]) + '</strong> - a video to start with, and all of Culadasa’s teachings on the topic →</a></p>';
+    if (/^(the )?(10|ten) stages?$/.test(f)) return '<p class="stage-callout"><a href="' + base + 'ten-stages/"><strong>The ten stages</strong> - each stage with a video to start with, and all of Culadasa’s teachings on the stage →</a></p>';
     return '';
   }
 
