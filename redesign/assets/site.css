@@ -670,6 +670,7 @@ main p.small{max-width:var(--measure)}
 /* --- new pieces --- */
 .teacher-statement{font-size:18px;line-height:1.6;color:var(--body);margin:0 0 var(--space-6)}
 .book-link{margin:var(--space-3) 0 0;font:500 16px/1.4 var(--display)}
+.book-link-top{margin-bottom:var(--space-5)}   /* the ten stages page: the book link above the list (D, 4 Dec 2026) */
 /* --- round 1 of the adversarial review (27 Nov 2026) --- */
 [hidden]{display:none!important}   /* hidden controls stay hidden whatever their display style */
 .rr-body{overflow-wrap:anywhere}   /* long links in recording notes wrap instead of pushing the page sideways */

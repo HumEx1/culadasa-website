@@ -535,6 +535,7 @@ def stage_pages(r):
     body = banner('<a href="../learn/">Learn</a>', 'The ten stages', 'Each stage of <em>The Mind Illuminated</em>, in Culadasa’s own words.', 'gold') + f'''
 <section class="section"><div class="wrap">
 <p class="measure">Open a stage for a video to start with and every place he talks about it. Many of these talks came after the book, so they add to it: questions students asked as they practised, and his answers. The book’s own overview of the ten stages is on pages 2–19 of the 2015 first edition.</p>
+<p class="book-link book-link-top"><a href="../the-book/">More about the book: reviews, students’ experiences and where to buy it →</a></p>
 <ol class="stages linked">{items}</ol>
 <p class="muted small" style="margin-top:18px">Milestones: continuous attention to the meditation object (after stage 3); sustained exclusive focus of attention (after stage 6); effortless stability of attention (after stage 7); persistence of the mental qualities of an adept (after stage 10).</p>
 <p class="muted small">The videos to start with are chosen for now by where he talks about each stage longest. The teachers will choose them.</p>
