@@ -199,7 +199,7 @@ def page(path, title, body, *, description='', compact=False, extra_head='', ext
       </ul></nav>
     </div>
     <div class="social">{social_html(r)}</div>
-    <p class="licence">The teachings of Culadasa are offered freely under a <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">Creative Commons Attribution 4.0</a> license, as he wished. © 2021–{YEAR}.</p>
+    <p class="licence">The teachings of Culadasa are offered freely under a <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">Creative Commons Attribution 4.0</a> license.</p>
   </div>
 </footer>
 <script src="{r}assets/site.js" defer></script>
