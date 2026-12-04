@@ -3,7 +3,7 @@
 Added 28 Nov 2026 at the owner's request. Under Learn:
 
 - `learn/topics/` lists the topics, A to Z;
-- `learn/topics/<topic>/` gathers everything Culadasa said about one topic;
+- `learn/topics/<topic>/` gathers all of Culadasa’s teachings on one topic;
 - `learn/glossary/` gives Pāli and method terms, each with a one-line meaning.
 
 They are linked from the Learn page (after the ten stages), from the stage pages ("Related topics"), and from Search: searching a topic's word offers its page first.
