@@ -338,9 +338,11 @@ def ESSAY_NEXT_PANEL(slug, r, where):
     to the meditation manual on to the ten stages, with the book beside it. Other essays have none."""
     if slug != 'meditation-manual-introduction':
         return ''
-    return (f'<aside class="stage-callout next-step {where}" aria-label="Next step"><p class="label">Next step</p>'
-            f'<div class="actions"><a class="btn" href="{r}ten-stages/"><span>Next: The ten stages of <em>The Mind Illuminated</em> →</span></a>'
-            f'<a class="btn ghost" href="{r}the-book/">About the book →</a></div></aside>')
+    # Styled after the ten stages page (D, 4 Dec 2026): a hairline row like a stage in its list, a gold label, the
+    # title with a teal arrow, and the book link as on that page.
+    return (f'<nav class="next-step {where}" aria-label="Next step">'
+            f'<a class="next-main" href="{r}ten-stages/"><small>Next step</small><span>The ten stages of <em>The Mind Illuminated</em></span></a>'
+            f'<p class="book-link"><a href="{r}the-book/">About the book →</a></p></nav>')
 
 
 def clean_essay(raw):
@@ -888,7 +890,7 @@ def build():
         if sub and (norm_t(sub) == norm_t(title) or sub == slug):
             sub = ''   # the original heading only repeated the title (or was a stray web-address slug)
         body = f'''<header class="banner panel"><div class="wrap measure"><p class="label">Essay · {max(1, round(words / 230))} min read</p><h1>{esc(title)}</h1>{f'<p class="lead essay-sub">{esc(sub)}</p>' if sub else ''}</div></header>
-<article class="section">{f'<div class="wrap">{ESSAY_NEXT_PANEL(slug, r, "top")}</div>' if ESSAY_NEXT_PANEL(slug, r, "top") else ''}<div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
+<article class="section">{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "top")}</div>' if ESSAY_NEXT_PANEL(slug, r, "top") else ''}<div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
 <section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'''
         page(slug + '/', title, body, description=f'{title}: an essay by Culadasa.')
 
