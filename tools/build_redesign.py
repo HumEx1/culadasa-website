@@ -501,6 +501,44 @@ def book_chapters(pages):
     return [(full[ch], ps) for ch, ps in sorted(got.items(), key=lambda kv: (-len(kv[1]), order[kv[0]]))]
 
 
+def page_spans(ps, most=4):
+    """Book pages as short ranges, '104–106, 110' (at most `most` pieces, then '…')."""
+    nums = sorted({int(p) for p in ps if str(p).isdigit()})
+    out = []
+    for n in nums:
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    s = [f'{a}–{b}' if b > a else f'{a}' for a, b in out]
+    return ', '.join(s[:most]) + (', …' if len(s) > most else '')
+
+
+def in_book(r, key=None, stage=None, here=False):
+    """The book at the top of a page (D, 4 Dec 2026): for a reader with The Mind Illuminated in hand, the chapters and
+    page numbers on the page's topic (key) or stage, then the full list and a search of the book. here: on the
+    topic's own page. Page numbers are from the 2015 first edition."""
+    srch = lambda q: f'{r}topics/?type=book&q={urllib.parse.quote(q)}'
+    if stage:
+        n, b = stage
+        if not b:
+            return ''
+        items = f'Stage {NUMW[n - 1]}, pp. {b["first"]}–{b["last"]}'
+        links = f'<a href="{srch("stage " + NUMW[n - 1].lower())}">Search the book →</a>'
+    else:
+        t = next((x for x in WN_TOPICS if x['slug'] == key), None)
+        chs = book_chapters(t['book']['pages']) if t and t.get('book') else []
+        if not chs:
+            return ''
+        items = ' · '.join(f'{esc(c.split(": ")[0])}, {"p." if len(ps) == 1 else "pp."} {page_spans(ps)}' for c, ps in chs[:3])
+        tp = '' if here else f'{r}learn/topics/{key}/'
+        links = (f'<a href="{tp}#the-book">All {len(chs)} chapters, with pages {"↓" if here else "→"}</a> · '
+                 f'<a href="{srch(t["title"].lower())}">Search the book →</a>')
+    return (f'<p class="in-book"><span class="label">Read this in <em>The Mind Illuminated</em></span>'
+            f'<span class="ib-pages">{items}</span> <span class="ib-links">{links}</span>'
+            f'<span class="ib-note">Page numbers from the 2015 first edition.</span></p>')
+
+
 def play(url, label):
     """A time as a play button (D, 25 Nov 2026): ▶ 12:34, opening the recording or video at that moment."""
     ext = url.startswith('http')
@@ -617,6 +655,7 @@ def stage_pages(r):
         prev_ = f'<a href="{rr}ten-stages/stage-{n - 1}/">← Stage {NUMW[n - 2]}</a>' if n > 1 else '<span></span>'
         next_ = f'<a href="{rr}ten-stages/stage-{n + 1}/">Stage {NUMW[n]} →</a>' if n < 10 else '<span></span>'
         body = banner(f'<a href="{rr}ten-stages/">The ten stages</a> · {lvl}', f'Stage {W}: {esc(name)}', f'In the book: {esc(BOOK_STAGE_TITLES[n - 1])}', 'gold') + f'''
+<section class="section tight ib-band"><div class="wrap measure">{in_book(rr, stage=(n, st.get('book')))}</div></section>
 {pin_html}
 <section class="section tight"><div class="wrap measure"><p class="lead">All of Culadasa’s teachings on Stage {W}, from his talks, AMA videos, writings and recordings: {total(st)} mentions. Much of it came after the book was published, so it adds to what the book says.</p>
 {related_topics(n, rr)}
@@ -753,6 +792,7 @@ def topic_pages(r):
                  + (f'<p class="small">Belongs with: {stage_links}</p>' if stage_links else '')
                  + f'<p class="book-link"><a href="{rr}learn/glossary/">Glossary →</a> · <a href="{rr}learn/topics/">All topics →</a></p>')
         body = banner(f'<a href="{rr}learn/topics/">Topics</a>', esc(st['title']), esc(st['lead']), 'gold') + f'''
+<section class="section tight ib-band"><div class="wrap measure">{in_book(rr, st['slug'], here=True)}</div></section>
 {pin_html}
 <section class="section tight"><div class="wrap measure">{intro}</div></section>
 <section class="section"><div class="wrap"><h2>Where he talks about it</h2><p class="rr-hint">Select a title to see where it’s mentioned.</p>{row_groups(groups, ids=True)}</div></section>'''
@@ -987,9 +1027,10 @@ def build():
         norm_t = lambda x: re.sub(r'[^a-z0-9]+', ' ', x.lower().replace('’', "'")).strip()
         if sub and (norm_t(sub) == norm_t(title) or sub == slug):
             sub = ''   # the original heading only repeated the title (or was a stray web-address slug)
+        wk = page_topic(slug + '/', title, essay=slug)
         body = f'''<header class="banner panel"><div class="wrap measure"><p class="label">Essay · {max(1, round(words / 230))} min read</p><h1>{esc(title)}</h1>{f'<p class="lead essay-sub">{esc(sub)}</p>' if sub else ''}</div></header>
-<article class="section">{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "top")}</div>' if ESSAY_NEXT_PANEL(slug, r, "top") else ''}<div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
-{where_next_topic(page_topic(slug + '/', title, essay=slug), r) or f'<section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'}'''
+<article class="section"><div class="wrap measure">{in_book(r, wk)}{ESSAY_NEXT_PANEL(slug, r, "top")}</div><div class="wrap measure prose">{clean_essay(raw)}</div>{f'<div class="wrap measure">{ESSAY_NEXT_PANEL(slug, r, "end")}</div>' if ESSAY_NEXT_PANEL(slug, r, "end") else ''}</article>
+{where_next_topic(wk, r) or f'<section class="section tight"><div class="wrap measure"><p class="label">Where next</p><p>{ESSAY_NEXT(slug, r)} · <a href="{r}writings/">All writings</a> · <a href="{r}topics/">Search the teachings</a></p></div></section>'}'''
         page(slug + '/', title, body, description=f'{title}: an essay by Culadasa.')
 
     # ---------------------------------------------------------------- audio (old path)
@@ -1269,14 +1310,15 @@ def build():
               f'<form class="tfind" role="search" onsubmit="return false"><label class="sr" for="tf">Find in this transcript</label><input id="tf" type="search" placeholder="Find in this transcript" autocomplete="off"><span class="tf-status small muted" role="status"></span></form>'
               f'<div class="transcript">{paras}</div></section>') if paras else ''
         v = vid_by_id.get(i) or {'id': i, 'title': vtitle(i)}
+        wk = page_topic(f'videos/{i}/', vtitle(i), video=i)
         body = banner(label, esc(vtitle(i)), '', 'teal') + f'''
 <section class="section vpage"><div class="wrap vgrid" data-video="{i}">
   <div class="vleft"><div class="vplayer">{re.sub(r'<h3>.*?</h3>', '', video_tile(v, rv), count=1, flags=re.S)}</div>
-    <div class="vmeta"><p class="small vfacts">{esc(facts)} · <a href="https://www.youtube.com/watch?v={i}" rel="noopener">Open on YouTube ↗</a>{' · <a href="#transcript">Transcript ↓</a>' if tv else ''}</p>{st_html}
+    <div class="vmeta"><p class="small vfacts">{esc(facts)} · <a href="https://www.youtube.com/watch?v={i}" rel="noopener">Open on YouTube ↗</a>{' · <a href="#transcript">Transcript ↓</a>' if tv else ''}</p>{st_html}{in_book(rv, wk)}
     <p class="small vback"><a href="{rv}videos/{"?show=ama" if is_ama else "?show=talk"}">← All {"AMA videos" if is_ama else "talks"}</a></p></div></div>
   <div class="vtext">{qs}{tr}</div>
 </div></section>
-{where_next_topic(page_topic(f'videos/{i}/', vtitle(i), video=i), rv, skip=i)}'''
+{where_next_topic(wk, rv, skip=i)}'''
         page(f'videos/{i}/', vtitle(i), add_seek(body, i), description=f'{vtitle(i)}: Culadasa on video, with {"the questions asked and " if is_ama else ""}the full transcript.')
 
     # ---------------------------------------------------------------- topics

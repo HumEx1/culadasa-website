@@ -51,3 +51,12 @@ Each category heading opens the **ranked list** for that category on the topic's
 - Check the topic of each page in `docs/WHERE_NEXT_PAGES.md` and choose a better one where needed.
 - Check the top items listed under Watch, Listen and Read for each topic, and replace any that are not really about it with a better choice. Chosen items would then be shown first, marked "Chosen by the teachers", as the stage videos are.
 - Say whether three mentions is the right minimum.
+
+## The book at the top of each page
+
+Added 4 December 2026 at the owner's request, for readers with *The Mind Illuminated* in hand. Every essay, video page, stage page and topic page opens with **Read this in *The Mind Illuminated***: the page numbers to turn to, by chapter.
+
+- Essays, video pages and topic pages: the three chapters with the most pages on the page's topic (the same topic as its Where next), each with its pages as short ranges; then "All N chapters, with pages", which opens the full list on the topic page, and "Search the book", which opens Search with only The Book switched on.
+- Stage pages: the stage's own chapter and its page range.
+- Page numbers are from the 2015 first edition, and the line says so. Audio recordings have no pages of their own yet, so they have no book line.
+- Code: `in_book()` in `tools/build_redesign.py`; style `.in-book` in `redesign/assets/site.css`.
